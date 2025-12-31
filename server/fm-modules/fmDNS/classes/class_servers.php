@@ -600,15 +600,23 @@ HTML;
 			$group_slaves = implode('; ', $slaves);
 			if (empty($group_slaves)) $group_slaves = __('None');
 			
+			if ($row->group_auto_also_notify == 'yes') {
+				$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-bell" aria-hidden="true"></i></a>', __('also-notify enabled'));
+			}
+
 			if ($class) $class = 'class="' . $class . '"';
 			
 			$group_masters = wordwrap($group_masters);
 			$group_slaves = wordwrap($group_slaves);
 
+			if (is_array($icons)) {
+				$icons = implode(' ', $icons);
+			}
+
 			echo <<<HTML
 		<tr id="$row->group_id" name="$row->group_name" $class>
 			<td>$checkbox</td>
-			<td>$row->group_name</td>
+			<td>$row->group_name $icons</td>
 			<td>$group_masters</td>
 			<td>$group_slaves</td>
 			$edit_status
