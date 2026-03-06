@@ -1,3 +1,13 @@
+6.0.4 (2026-03-06)
+==================
+* Server - [security] Fixed stored XSS throughout application.
+* Server - [security] Fixed reflected XSS in the admin logs.
+* Server - [bug] Fixed PHP error when no user capabilities are set.
+* Server - [bug] Fixed large popup window CSS.
+* Server - [bug] Fixed upgrade process when custom logo is missing.
+* Server - [bug] Fixed dark mode CSS for dropdown menus.
+* Both   - [bug] Fixed client update method selection type. (Issue #739)
+
 6.0.3 (2026-01-06)
 ==================
 * Server - [bug] Fixed logging of user and group changes.

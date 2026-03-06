@@ -221,6 +221,7 @@ function sanitize($data, $replace = null) {
 		return $data;
 	} else {
 		if (is_string($data)) {
+			$data = htmlentities($data, ENT_COMPAT, 'UTF-8', false);
 			$data = htmlspecialchars(strip_tags($data, '<username>'), ENT_NOQUOTES);
 			if ($fmdb->use_mysqli) {
 				return html_entity_decode(str_replace('\r\n', "\n", mysqli_real_escape_string($fmdb->dbh, $data)));
@@ -3881,6 +3882,12 @@ function getBrandLogo($size = 'sm_brand_img') {
 	global $fm_name;
 	
 	$branding_logo = getOption($size);
+
+	if ($branding_logo && strpos($branding_logo, 'http') === false) {
+		if (!file_exists(ABSPATH . $branding_logo)) {
+			$branding_logo = null;
+		}
+	}
 	
 	if (!$branding_logo) {
 		$branding_logo = $GLOBALS['RELPATH'] . 'fm-modules/' . $fm_name . '/images/fm.png';
