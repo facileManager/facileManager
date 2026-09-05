@@ -72,6 +72,7 @@ class fm_settings {
 				if (in_array($key, $ports)) {
 					if ($data && !verifyNumber($data, 1, 65535, false)) return _('Invalid port number specified.');
 				}
+				if ($key == 'fm_temp_directory' && !(is_dir($data) && is_writable($data))) return _('Invalid temporary directory specified.');
 				
 				if (isset($data_array)) $data = $data_array;
 				
@@ -142,14 +143,14 @@ class fm_settings {
 	 * @package facileManager
 	 */
 	function generateSSHKeyPair() {
-		global $fmdb, $__FM_CONFIG, $fm_name;
+		global $fmdb, $fm_name;
 		
 		if (! $fm_temp_directory = getOption('fm_temp_directory')) {
 			$fm_temp_directory = sys_get_temp_dir();
 		}
 		
 		/** Create the ssh key pair */
-		exec(findProgram('ssh-keygen') . " -t rsa -b 2048 -f $fm_temp_directory/fm_id_rsa -N ''", $exec_array, $retval);
+		exec(findProgram('ssh-keygen') . " -t rsa -b 2048 -f " . escapeshellarg($fm_temp_directory . '/fm_id_rsa') . " -N ''", $exec_array, $retval);
 		$array['ssh_key_priv'] = @file_get_contents($fm_temp_directory . '/fm_id_rsa');
 		$array['ssh_key_pub'] = @file_get_contents($fm_temp_directory . '/fm_id_rsa.pub');
 		

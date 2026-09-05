@@ -537,7 +537,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				for ($i=0; $i < $control_config_count; $i++) {
 					if ($control_result[$i]->control_comment) {
 						$comment = wordwrap($control_result[$i]->control_comment, 50, "\n");
-						$control_config .= "\t// " . str_replace("\n", "\n// ", $comment) . "\n";
+						$control_config .= "\t// " . str_replace("\n", "\n\t// ", $comment) . "\n";
 						unset($comment);
 					}
 					$control_config .= "\tinet " . $control_result[$i]->control_ip;
@@ -565,7 +565,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				for ($i=0; $i < $control_config_count; $i++) {
 					if ($control_result[$i]->control_comment) {
 						$comment = wordwrap($control_result[$i]->control_comment, 50, "\n");
-						$control_config .= "\t// " . str_replace("\n", "\n// ", $comment) . "\n";
+						$control_config .= "\t// " . str_replace("\n", "\n\t// ", $comment) . "\n";
 						unset($comment);
 					}
 					$control_config .= "\tinet " . $control_result[$i]->control_ip;
@@ -1677,7 +1677,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 	 * @since 2.2
 	 * @package fmDNS
 	 *
-	 * @param array $raw_data Array containing named files and contents
+	 * @param array $files_array Array containing named files and contents
 	 * @param string|array $checks_to_run String or array of what checks to run
 	 * @return string|void
 	 */
@@ -1702,7 +1702,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		
 		$fm_temp_directory = '/' . ltrim(getOption('fm_temp_directory'), '/');
 		$tmp_dir = rtrim($fm_temp_directory, '/') . '/' . $_SESSION['module'] . '_' . date("YmdHis") . '/';
-		system('rm -rf ' . $tmp_dir);
+		$tmp_dir_shell_escaped = escapeshellarg($tmp_dir);
+		system('rm -rf ' . $tmp_dir_shell_escaped);
 		
 		/** Create temporary directory structure */
 		foreach ($files_array['files'] as $file => $file_properties) {
@@ -1724,7 +1725,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				$tmp_contents = preg_replace('/^\/\/(.+?)+/', '', $contents);
 				$tmp_contents = explode("};\n", trim($tmp_contents));
 				foreach($tmp_contents as $zone_def) {
-					if (strpos($zone_def, 'type master;') !== false) {
+					if (strpos($zone_def, 'type master;') !== false || strpos($zone_def, 'type primary;') !== false) {
 						preg_match('/^zone "(.+?)+/', $zone_def, $tmp_zone_def);
 						$tmp_zone_def = explode('"', $tmp_zone_def[0]);
 						preg_match('/file "(.+?)+/', trim($zone_def), $tmp_zone_def_file);
@@ -1748,7 +1749,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		if (!$die) {
 			/** Run named-checkconf */
 			if (in_array('checkconf', $checks_to_run)) {
-				$named_checkconf_cmd = findProgram('sudo') . ' -n ' . $named_checkconf . ' -t ' . $tmp_dir . ' ' . $files_array['server_config_file'] . ' 2>&1';
+				$named_checkconf_cmd = findProgram('sudo') . ' -n ' . $named_checkconf . ' -t ' . $tmp_dir_shell_escaped . ' ' . escapeshellarg($files_array['server_config_file']) . ' 2>&1';
 				exec($named_checkconf_cmd, $named_checkconf_results, $retval);
 				/** Remove key-directory statements for config checks */
 				foreach ($named_checkconf_results as $key => $val) {
@@ -1763,9 +1764,11 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					if (strpos($named_checkconf_results, 'sudo') !== false) {
 						$class = 'class="info"';
 						$message = $this->getSyntaxCheckMessage('sudo', array('checkconf_cmd' => $named_checkconf_cmd, 'checkconf_results' => $named_checkconf_results));
-					} else {
+					} elseif (trim($named_checkconf_results)) {
 						$message_type = (strpos($class, 'errors') !== false) ? 'errors' : 'warning';
 						$message = $this->getSyntaxCheckMessage($message_type, array('checkconf_results' => $named_checkconf_results));
+					} else {
+						$retval = false;
 					}
 					
 				}
@@ -1776,13 +1779,13 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				if (!$retval) {
 					if (count($files_array['files']) == 1) {
 						$tmp_zone_file_array = array_keys($files_array['files']);
-						$zone_files['all'] = array(preg_replace('/.conf$/', '', $tmp_zone_file_array[0]) => $tmp_zone_file_array[0]);
+						$zone_files['all'] = array(preg_replace('/.hosts$/', '', $tmp_zone_file_array[0]) => $tmp_zone_file_array[0]);
 					}
 					$named_checkzone_results = '';
 					if (array($zone_files)) {
 						foreach ($zone_files as $view => $zones) {
 							foreach ($zones as $zone_name => $zone_file) {
-								$named_checkzone_cmd = findProgram('sudo') . ' -n ' . $named_checkzone . ' -t ' . $tmp_dir . ' ' . $zone_name . ' ' . $zone_file . ' 2>&1';
+								$named_checkzone_cmd = findProgram('sudo') . ' -n ' . $named_checkzone . ' -t ' . $tmp_dir_shell_escaped . ' ' . escapeshellarg($zone_name) . ' ' . escapeshellarg($zone_file) . ' 2>&1';
 								exec($named_checkzone_cmd, $results, $retval);
 								if ($retval) {
 									$class = 'class="error"';
@@ -1810,7 +1813,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		}
 		
 		/** Remove temporary directory */
-		system('rm -rf ' . $tmp_dir);
+		system('rm -rf ' . $tmp_dir_shell_escaped);
 		
 		return <<<HTML
 			<div id="config_check" $class>
@@ -2394,7 +2397,7 @@ HTML;
 	 * @return null
 	 */
 	function moduleUpdateReloadFlags($server_serial_no, $post_data) {
-		global $fmdb, $__FM_CONFIG;
+		global $fmdb, $__FM_CONFIG, $fm_dns_zones;
 		
 		extract($post_data);
 		
@@ -2402,8 +2405,8 @@ HTML;
 			$this->setBuiltDomainIDs($server_serial_no, $built_domain_ids);
 		}
 		if (isset($reload_domain_ids)) {
-			$query = "DELETE FROM `fm_" . $__FM_CONFIG['fmDNS']['prefix'] . "track_reloads` WHERE `server_serial_no`='" . sanitize($server_serial_no) . "' AND domain_id IN (" . implode(',', array_unique($reload_domain_ids)) . ')';
-			$fmdb->query($query);
+			/** Remove reload flags */
+			$fm_dns_zones->removeZoneReload(sanitize($server_serial_no), array_unique($reload_domain_ids));
 			
 			/** Update domain_check_config */
 			$query = "UPDATE `fm_" . $__FM_CONFIG['fmDNS']['prefix'] . "domains` SET `domain_check_config`='no' WHERE domain_id IN (" . implode(',', array_unique($reload_domain_ids)) . ')';
@@ -2525,7 +2528,7 @@ HTML;
 		$dnssec_ksk = join(' ', $dnssec_ksk);
 		
 		/** Sign zone with all keys */
-		$dnssec_output = shell_exec('cd ' . escapeshellarg($tmp_dir) . ' && ' . $dnssec_signzone . ' -g -K ' . escapeshellarg($tmp_dir) . ' -o ' . escapeshellarg($domain->domain_name) . ' ' . $dnssec_ksk . ' -f ' . escapeshellarg($temp_zone_file) . '.signed -e ' . $dnssec_endtime . ' ' . escapeshellarg($temp_zone_file) . ' ' . escapeshellarg($dnssec_key_signing_array['ZSK'][0][0]) . ' 2>&1');
+		$dnssec_output = shell_exec('cd ' . $tmp_dir . ' && ' . $dnssec_signzone . ' -g -K ' . $tmp_dir . ' -o ' . escapeshellarg($domain->domain_name) . ' ' . $dnssec_ksk . ' -f ' . escapeshellarg($temp_zone_file) . '.signed -e ' . $dnssec_endtime . ' ' . escapeshellarg($temp_zone_file) . ' ' . escapeshellarg($dnssec_key_signing_array['ZSK'][0][0]) . ' 2>&1');
 		if (file_exists($temp_zone_file . '.signed')) {
 			$signed_zone = file_get_contents($temp_zone_file . '.signed');
 			$GLOBALS[$_SESSION['module']]['DNSSEC'][] = array('domain_id' => $domain->parent_domain_id, 'domain_dnssec_signed' => strtotime('now'));
@@ -2770,7 +2773,7 @@ RewriteRule "^/?(.*)"      "%s" [L,R,LE]
 			return str_replace(array('"', "'"), '', $fmdb->last_result[0]->cfg_data);
 		}
 
-		return null;
+		return '';
 	}
 
 
