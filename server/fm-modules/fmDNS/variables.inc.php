@@ -178,6 +178,11 @@ $__FM_CONFIG['fmDNS']['default']['options'] = @array(
 								<pre>domain.com\nbar.domain.com\nfoo.bar.domain.com</pre>"),
 				'default_value' => 'no',
 				'type' => 'checkbox'),
+		'zone_sort_rr_by_ip' => array(
+				'description' => array(__('Sort Zone File Content by IP Address'), __('Zone file content on the DNS servers will be sorted by IP address instead of name. For example:') . "
+								<pre>b.domain.com  IN  A  192.0.2.1\na.domain.com  IN  A  192.0.2.2\nc.domain.com  IN  A  192.0.2.3</pre>"),
+				'default_value' => 'no',
+				'type' => 'checkbox'),
 		'dnssec_expiry' => array(
 				'description' => array(__('Default DNSSEC Signature Expiry'), __('Define the number of days the DNSSEC signatures should be valid for (each zone can override this).')),
 				'default_value' => 30,

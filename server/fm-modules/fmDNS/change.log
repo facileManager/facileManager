@@ -1,6 +1,7 @@
 7.5.0 (2025-??-??)
 ==================
 * Server - [improvement] Added icon to server groups that have also-notify enabled.
+* Server - [improvement] Added ability to sort zone file A records by IP address instead of by name. (Issue #734)
 
 7.4.2 (2026-03-06)
 ==================

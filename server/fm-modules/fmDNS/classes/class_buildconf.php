@@ -1342,7 +1342,11 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		} else {
 			$valid_domain_ids = "='{$domain->domain_id}'";
 		}
-		$order_sql = ($domain->domain_mapping == 'reverse') ? array('record_type', 'INET_ATON(record_name)', 'record_value') : array('record_type', 'record_name', 'INET_ATON(record_value)');
+		if ($domain->domain_mapping == 'reverse') {
+			$order_sql = ['record_type', 'INET_ATON(record_name)', 'record_value'];
+		} else {
+			$order_sql = (getOption('zone_sort_rr_by_ip', $_SESSION['user']['account_id'], $_SESSION['module']) == 'yes') ? ['record_type', 'INET_ATON(record_value)', 'record_name'] : ['record_type', 'record_name', 'INET_ATON(record_value)'];
+		}
 		$record_sql = "AND domain_id $valid_domain_ids AND record_status='active'";
 		$record_sql .= $skipped_records ? ' AND record_id NOT IN (' . implode(',', $skipped_records) . ')' : null;
 		$result = basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', $order_sql, 'record_', $record_sql);
