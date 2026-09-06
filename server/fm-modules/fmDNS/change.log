@@ -3,6 +3,10 @@
 * Server - [improvement] Added icon to server groups that have also-notify enabled.
 * Server - [improvement] Added ability to sort zone file A records by IP address instead of by name. (Issue #734)
 
+7.4.6 (2026-09-06)
+==================
+* Server - [bug] Fixed installer and upgrader.
+
 7.4.5 (2026-09-04)
 ==================
 * Both   - [bug] Fixed configuration build errors introduced in v7.4.4. (Issue #754)

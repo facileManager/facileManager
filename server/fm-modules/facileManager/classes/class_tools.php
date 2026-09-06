@@ -30,6 +30,9 @@ class fm_tools {
 	function installModule($module_name = null) {
 		global $__FM_CONFIG;
 		
+		// Set default message
+		$output = _('Installation function does not exist!');
+
 		if (!$module_name) {
 			return sprintf('<p>%s</p>', _('No module was selected to be installed.'));
 		}
@@ -46,14 +49,14 @@ class fm_tools {
 				$output = $function($__FM_CONFIG['db']['name'], $module_name, 'quiet');
 			}
 			if ($output !== true) {
-				$error = (!getOption('show_errors')) ? "<p>$output</p>" : null;
+				$error = (getOption('show_errors')) ? "<p>$output</p>" : null;
 				return sprintf('<p>' . _('%s installation failed!') . '</p>%s', $module_name, $error);
 			}
 			
-			addLogEntry(sprintf(_('%s %s was born.'), $module_name, $__FM_CONFIG[$module_name]['version']), $module_name);
+			addLogEntry(sprintf(_('%s %s was installed.'), $module_name, $__FM_CONFIG[$module_name]['version']), $module_name);
 		} else return sprintf('<p>' . _('No installation file found for %s.') . '</p>', $module_name);
 		
-		return sprintf('<p>' . _('%s was installed successfully!') . '</p>', $module_name);
+		return true;
 	}
 	
 	/**
@@ -83,7 +86,7 @@ class fm_tools {
 
 			/** Ensure running_version is set */
 			if (!$running_version) {
-				$running_version = getOption('version', $_SESSION['user']['account_id'], $module_name);
+				$running_version = getOption('version', 0, $module_name);
 			}
 
 			/** Ensure there is actually an upgrade to perform */
@@ -104,7 +107,7 @@ class fm_tools {
 			}
 			$module_version = getOption('version', 0, $module_name);
 			if (!$module_version) {
-				return sprintf('<p>' . _('%s is not installed.'), '</p>', $module_name);
+				return sprintf('<p>' . _('No database to upgrade because %s is not installed!') . '</p>', $module_name);
 			}
 			$function = 'upgrade' . $module_name . 'Schema';
 			if (function_exists($function)) {
@@ -112,14 +115,19 @@ class fm_tools {
 			}
 			if ($output !== true) {
 				if ($process == 'quiet') return false;
-				$error = (!getOption('show_errors')) ? "<p>$output</p>" : null;
-				return sprintf('<p>' . _('%s upgrade failed!') . '</p>%s', $module_name, $error);
+				$error = (getOption('show_errors')) ? $output : null;
+				return sprintf("%s\n<p>" . _('%s upgrade failed!') . '</p>', $error, $module_name);
 			} else {
+				/** Set the module version */
 				setOption('version', $__FM_CONFIG[$module_name]['version'], 'auto', false, 0, $module_name);
+				if (!$fmdb->last_error && array_key_exists('client_version', $__FM_CONFIG[$module_name])) {
+					/** Set the module client version */
+					setOption('client_version', $__FM_CONFIG[$module_name]['client_version'], 'auto', false, 0, $module_name);
+				}
 				if ($fmdb->last_error) {
 					if ($process == 'quiet') return false;
-					$error = (!getOption('show_errors')) ? '<p>' . $fmdb->last_error . '</p>' : null;
-					return sprintf('<p>' . _('%s upgrade failed!') . '</p>%s', $module_name, $error);
+					$error = (getOption('show_errors')) ? '<p>' . $fmdb->last_error . '</p>' : null;
+					return sprintf("%s\n<p>" . _('%s upgrade failed!') . '</p>', $error, $module_name);
 				}
 				setOption('version_check', array('timestamp' => time(), 'data' => null), 'update', true, 0, $module_name);
 			}
@@ -194,10 +202,10 @@ class fm_tools {
 						if ($fmdb->last_error) $message .= $fmdb->last_error;
 					}
 				} else {
-					$message = _('No updated packages are found.');
+					$message = _('No updated packages are found!');
 				}
 				
-				$response = '<strong>' . $module_name . '</strong><br /><pre>' . $message . '</pre>';
+				$response = '<p><strong>' . $module_name . "</strong></p>\n<pre> " . $message . '</pre>';
 				if (strpos($message, '!') === false) $response .= sprintf('<p>%s</p>', _('The next step is to upgrade the database.'));
 				
 				return $response;
