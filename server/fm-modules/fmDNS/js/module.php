@@ -966,6 +966,14 @@ $(document).ready(function() {
 		}
 	});
 
+	/* Submit form on file upload */
+	$("#manage_item_contents").delegate("#import-file", "change", function() {
+		$("#manage_item_contents")
+			.find("input[type=submit].primary:not(.follow-action)")
+			.first()
+			.trigger("click");
+	});
+    
 });
 
 function displayOptionPlaceholder(option_value) {
