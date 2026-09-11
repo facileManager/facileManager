@@ -97,6 +97,7 @@ if (!function_exists('installfmDNSSchema')) {
     `domain_mapping` enum('forward','reverse') NOT NULL DEFAULT 'forward',
     `domain_type` enum('primary','secondary','forward','stub') NOT NULL DEFAULT 'primary',
     `domain_clone_domain_id` int(11) NOT NULL DEFAULT '0',
+    `fm_dns_domains` ADD `domain_clone_inview` INT NULL DEFAULT NULL,
     `domain_clone_dname` ENUM('yes','no') NULL DEFAULT NULL,
     `domain_key_id` INT(11) NULL DEFAULT NULL,
     `domain_dynamic` ENUM('yes','no') NOT NULL DEFAULT 'no',
