@@ -898,14 +898,19 @@ HTML;
  * @subpackage fmDNS
  *
  * @param string $status What view status to pull results with
+ * @param string $include_all Whether to include an "All Views" option or not (yes|no)
  * @return array
  */
-function availableViews($status = 'any') {
+function availableViews($status = 'any', $include_all = 'yes') {
 	global $fmdb, $__FM_CONFIG;
+
+	$array = [];
 	
-	$array[0][] = null;
-	$array[0][0][] = __('All Views');
-	$array[0][0][] = '0';
+	if ($include_all == 'yes') {
+		$array[0][] = null;
+		$array[0][0][] = __('All Views');
+		$array[0][0][] = '0';
+	}
 	
 	$j = $k = $l = 0;
 	/** Views */

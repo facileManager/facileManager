@@ -1007,8 +1007,6 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					$domain_name_file = $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name));
 					$domain_name = isset($zone_result[$i]->domain_name_file) ? $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name_file)) : $domain_name_file;
 					list ($domain_type, $auto_zone_options) = $this->processServerGroups($zone_result[$i], $server_id, $view_id);
-					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
-					$zones .= "\ttype $domain_type;\n";
 					$default_file_ext = $file_ext = '';
 					
 					/** Are there multiple zones with the same name? */
@@ -1026,31 +1024,40 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					}
 					unset($default_file_ext);
 					
-					switch($domain_type) {
-						case 'primary':
-						case 'secondary':
-							$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
-							$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
-							$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
-							$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
-							/** Build zone file */
-							$zone_file_contents = ($domain_type == 'primary') ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
-							if ($zone_file_contents != null) {
-								if (version_compare($server_version, '9.16.12', '<')) {
-									$domain_type = 'master';
+					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
+
+					/** Handle in-view zones */
+					if (version_compare($server_version, '9.10.0', '>=') && $zone_result[$i]->domain_clone_inview && $zone_result[$i]->domain_clone_inview != $view_id) {
+						$zones .= sprintf("\tin-view %s;\n", getNameFromID($zone_result[$i]->domain_clone_inview, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'views', 'view_', 'view_id', 'view_name'));
+						$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options, ['forward', 'forwarders']);
+					} else {
+						$zones .= "\ttype $domain_type;\n";
+						switch($domain_type) {
+							case 'primary':
+							case 'secondary':
+								$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
+								$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
+								$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
+								$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+								/** Build zone file */
+								$zone_file_contents = ($domain_type == 'primary') ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
+								if ($zone_file_contents != null) {
+									if (version_compare($server_version, '9.16.12', '<')) {
+										$domain_type = 'master';
+									}
+									$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
 								}
-								$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
-							}
-							unset($zone_file_contents);
-							break;
-						case 'stub':
-							$zone_data_dir = ($server_slave_zones_dir) ? $server_slave_zones_dir : $server_zones_dir;
-							$zones .= "\tfile \"$zone_data_dir/stub/" . str_replace('{ZONENAME}', trimFullStop($domain_name) . $file_ext, $file_format) . "\";\n";
-							$domain_master_servers = str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($zone_result[$i]->domain_id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='primaries'")), ';'));
-							$zones .= "\tprimaries { " . trim($fm_dns_acls->parseACL($domain_master_servers), '; ') . "; };\n";
-							break;
-						case 'forward':
-							$zones .= $this->getZoneOptions($zone_result[$i]->domain_id, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+								unset($zone_file_contents);
+								break;
+							case 'stub':
+								$zone_data_dir = ($server_slave_zones_dir) ? $server_slave_zones_dir : $server_zones_dir;
+								$zones .= "\tfile \"$zone_data_dir/stub/" . str_replace('{ZONENAME}', trimFullStop($domain_name) . $file_ext, $file_format) . "\";\n";
+								$domain_master_servers = str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($zone_result[$i]->domain_id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='primaries'")), ';'));
+								$zones .= "\tprimaries { " . trim($fm_dns_acls->parseACL($domain_master_servers), '; ') . "; };\n";
+								break;
+							case 'forward':
+								$zones .= $this->getZoneOptions($zone_result[$i]->domain_id, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+						}
 					}
 					$zones .= "};\n";
 
@@ -1589,6 +1596,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			$parent_zone->domain_id = ($zone->domain_clone_domain_id) ? $zone->domain_clone_domain_id : $zone->domain_template_id;
 			$parent_zone->domain_name = $zone->domain_name;
 			$parent_zone->domain_name_file = $zone->domain_name;
+			$parent_zone->domain_clone_inview = $zone->domain_clone_inview;
 			$parent_zone->domain_clone_dname = $zone->domain_clone_dname;
 			$parent_zone->domain_dnssec = $zone->domain_dnssec;
 			$parent_zone->domain_dnssec_sig_expire = $zone->domain_dnssec_sig_expire;
@@ -1979,9 +1987,10 @@ HTML;
 	 * @param string $domain_type Type of zone (master, slave, etc.)
 	 * @param array $server_group_ids Server IDs of the server group
 	 * @param array $auto_zone_options Automatically generated zone options
+	 * @param array $include_only Only include the following options
 	 * @return string
 	 */
-	function getZoneOptions($domain_ids, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options = array()) {
+	function getZoneOptions($domain_ids, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options = [], $include_only = []) {
 		global $fmdb, $__FM_CONFIG, $fm_module_options;
 		
 		/** Ensure $domain_ids is an array) */
@@ -2057,6 +2066,7 @@ HTML;
 		}
 		
 		foreach ($config_array as $cfg_name => $cfg_data) {
+			if (is_array($include_only) && count($include_only) && !in_array($cfg_name, $include_only)) continue;
 			if ($cfg_name == 'include') continue;
 			list($cfg_info, $cfg_comment) = $cfg_data;
 
