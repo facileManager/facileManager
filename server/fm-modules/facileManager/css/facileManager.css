@@ -600,11 +600,13 @@ div.header-container {
 #menu_subitems {
 	background: var(--menu-expanded-bg);
 	margin: 0 auto;
+	border-left: 4px solid transparent;
+	border-color: var(--menu-select-highlight);
 }
 
 #menu_subitems a {
 	text-decoration: none;
-	padding: 6px 5px 6px 15px;
+	padding: 10px 5px 10px 15px;
 	border: none;
 	font-weight: 400;
 	border-left: 4px solid transparent;
