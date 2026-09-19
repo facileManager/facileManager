@@ -3053,10 +3053,6 @@ function upgradefmDNS_750($__FM_CONFIG, $running_version) {
 	$success = version_compare($running_version, '7.4.4', '<') ? upgradefmDNS_744($__FM_CONFIG, $running_version) : true;
 	if (!$success) return false;
 
-	if (!columnExists("fm_{$__FM_CONFIG['fmDNS']['prefix']}domains", 'domain_clone_inview')) {
-		$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}domains` ADD `domain_clone_inview` INT NULL DEFAULT NULL AFTER `domain_clone_domain_id`";
-	}
-	
 	/** Run queries */
 	if (isset($queries) && count($queries) && $queries[0]) {
 		foreach ($queries as $schema) {

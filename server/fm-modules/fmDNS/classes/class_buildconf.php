@@ -54,7 +54,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		if (!isset($fm_module_servers)) include(ABSPATH . 'fm-modules/' . $_SESSION['module'] . '/classes/class_servers.php');
 		$server_group_ids = $fm_module_servers->getServerGroupIDs(getNameFromID($server_serial_no, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_id'));
 
-		$GLOBALS['built_domain_ids'] = array();
+		$GLOBALS['built_domain_ids'] = $GLOBALS['built_domain_ids_for_inview'] = [];
 		
 		list($server_version) = explode('-', getNameFromID($server_serial_no, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_version'));
 		if (!$server_version) {
@@ -1027,8 +1027,17 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
 
 					/** Handle in-view zones */
-					if (version_compare($server_version, '9.10.0', '>=') && $zone_result[$i]->domain_clone_inview && $zone_result[$i]->domain_clone_inview != $view_id) {
-						$zones .= sprintf("\tin-view %s;\n", getNameFromID($zone_result[$i]->domain_clone_inview, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'views', 'view_', 'view_id', 'view_name'));
+					$in_view_name = false;
+					foreach ((array) $GLOBALS['built_domain_ids_for_inview'] as $stored_view_name => $domain_ids) {
+						if (array_search($zone_result[$i]->domain_id, (array) $domain_ids, true) !== false) {
+							$in_view_name = $stored_view_name;
+							unset($stored_view_name, $domain_ids);
+							break;
+						}
+					}
+
+					if (version_compare($server_version, '9.10.0', '>=') && $in_view_name !== false && $in_view_name != $view_name && in_array($domain_type, ['primary', 'secondary'])) {
+						$zones .= sprintf("\tin-view %s;\n", $in_view_name);
 						$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options, ['forward', 'forwarders']);
 					} else {
 						$zones .= "\ttype $domain_type;\n";
@@ -1048,6 +1057,19 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 									$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
 								}
 								unset($zone_file_contents);
+
+								/** Keep track of zone data for in-view use */
+								$domain_id_exists = false;
+								foreach ((array) $GLOBALS['built_domain_ids_for_inview'] as $built_domain_ids) {
+									if (in_array($zone_result[$i]->domain_id, (array) $built_domain_ids, true)) {
+										$domain_id_exists = true;
+										break;
+									}
+								}
+								if (!$domain_id_exists) {
+									$GLOBALS['built_domain_ids_for_inview'][$view_name][] = $zone_result[$i]->domain_id;
+								}
+
 								break;
 							case 'stub':
 								$zone_data_dir = ($server_slave_zones_dir) ? $server_slave_zones_dir : $server_zones_dir;

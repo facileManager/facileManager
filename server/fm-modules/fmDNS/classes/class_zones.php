@@ -259,9 +259,6 @@ class fm_dns_zones {
 				} elseif ($field == 'domain_clone_dname') {
 					$log_message .= "Use DNAME RRs: {$post['domain_clone_dname']}\n";
 					$sql_values .= $post['domain_clone_dname'] ? "'" . $post['domain_clone_dname'] . "', " : 'NULL, ';
-				} elseif ($field == 'domain_clone_inview') {
-					$log_message .= 'Clone in View: ' . getNameFromID($post['domain_clone_inview'], 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'views', 'view_', 'view_id', 'view_name') . "\n";
-					$sql_values .= $post['domain_clone_inview'] ? "'" . $post['domain_clone_inview'] . "', " : 'NULL, ';
 				} elseif ($field == 'domain_comment') {
 					$log_message .= $post['domain_comment'] ? formatLogKeyData('domain_', 'domain_comment', $post['domain_comment']) : null;
 					$sql_values .= $post['domain_comment'] ? "'" . $post['domain_comment'] . "', " : 'NULL, ';
@@ -481,8 +478,6 @@ class fm_dns_zones {
 				if ($key == 'domain_name_servers') $data = trim($log_message_name_servers, '; ');
 				if ($key == 'domain_key_id') {
 					$log_message .= formatLogKeyData(array('domain_', '_id'), $key, getNameFromID($data, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'keys', 'key_', 'key_id', 'key_name'));
-				} elseif ($key == 'domain_clone_inview') {
-					$log_message .= 'Clone in View: ' . getNameFromID($data, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'views', 'view_', 'view_id', 'view_name') . "\n";
 				} else {
 					$log_message .= $data ? formatLogKeyData('domain_', $key, $data) : null;
 				}
@@ -819,7 +814,7 @@ class fm_dns_zones {
 					$favorite_tooltip = __('Mark as Favorite Zone');
 				}
 				$clone_names .= '<p class="subelement' . $clone_id . '"><span><a class="tooltip-bottom mini-icon" data-tooltip="' . $favorite_tooltip . '"><i class="fa ' . $favorite_class . ' zone-favorite" aria-hidden="true" rel="' . $clone_id . '"></i></a> <a href="' . $clone_array['clone_link'] . '" title="' . __('Edit zone records') . '">' . $clone_array['clone_name'] . 
-						'</a></span>' . $clone_array['clone_options'] . $clone_array['dnssec'] . $clone_array['dynamic'] . $clone_array['inview'] . $clone_array['clone_edit'] . $clone_array['clone_delete'] . "</p>\n";
+						'</a></span>' . $clone_array['clone_options'] . $clone_array['dnssec'] . $clone_array['dynamic'] . $clone_array['clone_edit'] . $clone_array['clone_delete'] . "</p>\n";
 				$clone_types .= '<p class="subelement' . $clone_id . '">' . __('clone') . '</p>' . "\n";
 				$clone_views .= '<p class="subelement' . $clone_id . '">' . $this->IDs2Name($clone_array['clone_views'], 'view') . "</p>\n";
 				$clone_servers .= '<p class="subelement' . $clone_id . '">' . $this->IDs2Name($clone_array['clone_servers'], 'server') . "</p>\n";
@@ -1004,7 +999,7 @@ HTML;
 		$addl_zone_options = $domain_dynamic = $domain_template = $domain_dnssec = null;
 		$domain_dnssec_sig_expire = $domain_dnssec_sign_inline = $domain_dnssec_generate_ds = $domain_dnssec_parent_domain_id = null;
 		$disabled = ($action == 'create') ? null : 'disabled';
-		$create_template = $domain_clone_inview = null;
+		$create_template = null;
 		
 		if (!empty($_POST) && !array_key_exists('is_ajax', $_POST)) {
 			if (is_array($_POST)) {
@@ -1055,8 +1050,6 @@ HTML;
 		$clone = buildSelect('domain_clone_domain_id', 'domain_clone_domain_id', $this->availableCloneDomains($map, $domain_id), $domain_clone_domain_id, 1, $disabled);
 		$name_servers = buildSelect('domain_name_servers', 'domain_name_servers', availableServers('id'), $domain_name_servers, 1, null, true);
 
-		$clone_inview_dropdown = buildSelect('domain_clone_inview', 'domain_clone_inview', availableViews('active', 'no'), $domain_clone_inview, 4, null, false);
-
 		$forwarders_show = $masters_show = 'none';
 		$domain_forward_servers = $domain_master_servers = $domain_forward = '';
 		$available_acls = $available_masters = json_encode(array());
@@ -1101,13 +1094,6 @@ HTML;
 		if ($domain_clone_domain_id) {
 			$clone_override_show = 'block';
 			$clone_dname_checked = $domain_clone_dname ? 'checked' : null;
-			$clone_inview_checked = ($domain_clone_inview) ? 'checked' : null;
-			if ($domain_clone_inview) {
-				$clone_inview_options_show = 'block';
-				$clone_dname_checked = null;
-			} else {
-				$clone_inview_options_show = 'none';
-			}
 			$clone_dname_options_show = $domain_clone_dname ? 'block' : 'none';
 			if (isset($no_template)) {
 				$domain_template_id = 0;
@@ -1118,8 +1104,8 @@ HTML;
 				$clone_dname_checked = null;
 			}
 		} else {
-			$clone_override_show = $clone_dname_options_show = $clone_inview_options_show = 'none';
-			$clone_dname_checked = $clone_inview_checked = null;
+			$clone_override_show = $clone_dname_options_show = 'none';
+			$clone_dname_checked = null;
 		}
 		$clone_dname_dropdown = buildSelect('domain_clone_dname', 'domain_clone_dname', enumMYSQLSelect('fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'domains','domain_clone_dname'), $domain_clone_dname);
 		
@@ -1266,11 +1252,6 @@ HTML;
 							<td>
 								%s
 								<div id="clone_override" style="display: %s">
-									<p><input type="checkbox" id="domain_clone_inview_option" name="domain_clone_inview_option" value="yes" %s /><label for="domain_clone_inview_option"> %s</label> <a class="tooltip-top" data-tooltip="%s"><i class="fa fa-question-circle"></i></a></p>
-									<div id="domain_clone_inview_options" style="display: %s">
-										<h4>%s</h4>
-										%s
-									</div>
 									<p><input type="checkbox" id="domain_clone_dname_override" name="domain_clone_dname_override" value="yes" %s /><label for="domain_clone_dname_override"> %s</label></p>
 									<div id="clone_dname_options" style="display: %s">
 										<h4>%s</h4>
@@ -1310,9 +1291,7 @@ HTML;
 				$forwarders_show, $forward_dropdown, __('Define forwarders'), $domain_forward_servers,
 				$masters_show, __('Define primaries'), $domain_master_servers,
 				__('Redirect to URL'), __('Requests to this zone will be redirected to the specified URL'),
-				__('Clone Of (optional)'), $clone, $clone_override_show, $clone_inview_checked,
-				__('Use in-view option'), __('BIND 9.10.0 or later is required for this option.'), $clone_inview_options_show,
-				__('Parent View'), $clone_inview_dropdown, $clone_dname_checked,
+				__('Clone Of (optional)'), $clone, $clone_override_show, $clone_dname_checked,
 				__('Override DNAME Resource Record Setting'), $clone_dname_options_show,
 				__('Use DNAME Resource Records for Clones'), $clone_dname_dropdown,
 				__('DNS Servers'), $name_servers,
@@ -1356,17 +1335,6 @@ HTML;
 					width: '300px',
 					tokenSeparators: [",", ";"],
 					data: $available_masters
-				});
-				$("#domain_clone_inview_option").click(function() {
-					if ($(this).is(':checked')) {
-						$('#domain_clone_inview_options').show('slow');
-						$('#domain_clone_dname_override').parent().slideUp();
-						$('#domain_clone_dname_override').prop('checked', false);
-						$('#clone_dname_options').slideUp();
-					} else {
-						$('#domain_clone_inview_options').slideUp();
-						$('#domain_clone_dname_override').parent().show('slow');
-					}
 				});
 				$("#domain_clone_dname_override").click(function() {
 					if ($(this).is(':checked')) {
@@ -1446,9 +1414,6 @@ HTML;
 				
 				/** DNSSEC support */
 				$return[$clone_id]['dnssec'] = (getNameFromID($clone_id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_dnssec') == 'yes') ? sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-lock secure" aria-hidden="true"></i></a>', __('Zone is secured with DNSSEC')) : null;
-
-				/** Clone in-view */
-				$return[$clone_id]['inview'] = (getNameFromID($clone_id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_clone_inview')) ? sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-binoculars" aria-hidden="true"></i></a>', sprintf(__('Zone in-view %s'), getNameFromID($clone_results[$i]->domain_clone_inview, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'views', 'view_', 'view_id', 'view_name'))) : null;
 
 				/** Clone comment */
 				$return[$clone_id]['clone_comment'] = ($clone_results[$i]->domain_comment) ? $clone_results[$i]->domain_comment : '&nbsp;';
@@ -2052,18 +2017,6 @@ HTML;
 			$post['domain_clone_dname'] = null;
 		} else {
 			unset($post['domain_clone_dname_override']);
-		}
-
-		/** domain_clone_inview */
-		if (!isset($post['domain_clone_inview_option']) || !$post['domain_clone_inview_option']) {
-			$post['domain_clone_inview'] = null;
-		} else {
-			if (!isset($post['domain_clone_inview']) || !$post['domain_clone_inview']) {
-				return __('You must select a view for the cloned zone.');
-			}
-			unset($post['domain_clone_inview_option']);
-			$post['domain_clone_dname'] = null;
-			$post['domain_clone_inview'] = intval($post['domain_clone_inview']);
 		}
 
 		/** Ensure domain_name_servers is set */
