@@ -46,8 +46,30 @@ if (is_array($_POST) && count($_POST)) {
 			$results = new stdClass();
 			$results->page_record_type = $page_record_type;
 		}
-		$form = $fm_dns_records->getInputForm($record_type, true, $domain_id, $results, 'record-value-group-only', $index);
-		echo $form;
+		echo $fm_dns_records->getInputForm($record_type, true, $domain_id, $results, 'record-value-group-only', $index);
+		exit;
+	}
+	if (isset($_POST['action']) && $_POST['action'] == 'get-record-overwrite-form' && isset($_POST['record_type'])) {
+		$results = null;
+		extract($_POST);
+		$get_original = (bool) ($get_original ?? false);
+		if (isset($get_original) && $get_original) {
+			basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', getNameFromID($record_id, "fm_{$__FM_CONFIG['fmDNS']['prefix']}records", 'record_', 'record_id', 'record_skip_id'), 'record_', 'record_id');
+			$include = 'get-original-record';
+			$index = 1;
+		} else {
+			basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', $record_id, 'record_', 'record_id');
+			$include = 'get-record-overwrite-form';
+			$index = $record_id;
+		}
+		if ($fmdb->num_rows) {
+			$results = $fmdb->last_result[0];
+			if (isset($page_record_type)) {
+				$record_type = $page_record_type;
+			}
+			
+			echo $fm_dns_records->getInputForm($record_type, !$get_original, $domain_id, $results, 'get-record-overwrite-form', $index);
+		}
 		exit;
 	}
 	if (currentUserCan('manage_records', $_SESSION['module'])) {

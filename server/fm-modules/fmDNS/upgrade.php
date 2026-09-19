@@ -3045,3 +3045,28 @@ function upgradefmDNS_744($__FM_CONFIG, $running_version) {
 	return true;
 }
 
+
+/** 7.5.0 */
+function upgradefmDNS_750($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '7.4.4', '<') ? upgradefmDNS_744($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	if (!columnExists("fm_{$__FM_CONFIG['fmDNS']['prefix']}records", 'record_skip_id')) {
+		$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}records` ADD `record_skip_id` INT NOT NULL DEFAULT '0' AFTER `record_ptr_id`";
+	}
+
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	setOption('version', '7.5.0', 'auto', false, 0, 'fmDNS');
+	
+	return true;
+}
+

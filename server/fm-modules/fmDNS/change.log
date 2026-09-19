@@ -1,3 +1,11 @@
+7.5.0 (2026-??-??)
+==================
+* Server - [improvement] Changed the record 'Skip Import' checkbox to icons and introduced the ability to
+           replace the content of a skipped record inline.
+* Server - [improvement] Skipped records that are replaced inline can show temporarily show the original record.
+* Server - [improvement] The record type of existing records can now be changed without having to recreate it.
+* Server - [bug] Fixed CSS styling of long read-only text in record values.
+
 7.4.6 (2026-09-06)
 ==================
 * Server - [bug] Fixed installer and upgrader.

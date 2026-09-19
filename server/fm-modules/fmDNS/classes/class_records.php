@@ -38,7 +38,18 @@ class fm_dns_records {
 		
 		if ($result) {
 			for ($x=$start; $x<$end; $x++) {
-				$return .= $this->getInputForm(strtoupper($record_type), false, $domain_id, $results[$x]);
+				$record_rows[$results[$x]->record_id] = $this->getInputForm(strtoupper($record_type), false, $domain_id, $results[$x]);
+
+				// Remove overwritten skipped records from the list
+				if ($results[$x]->record_skip_id) {
+					unset($record_rows[$results[$x]->record_skip_id]);
+				}
+			}
+
+			// If there are any records to display, implode them into the return string
+			if ($record_rows) {
+				$return .= implode("\n", $record_rows);
+				unset($record_rows);
 			}
 		}
 			
@@ -113,7 +124,7 @@ class fm_dns_records {
 				if ($record_type == 'TLSA') {
 					$key = str_replace(array('priority', 'weight', 'port'), array('usage', 'selector', 'type'), $key);
 				}
-				$log_message .= $data ? formatLogKeyData('record_', $key, $data) : null;
+				$log_message .= ($data && $key != 'record_skip_id') ? formatLogKeyData('record_', $key, $data) : null;
 			}
 			if ($key == 'soa_default' && $data == 'yes') {
 				$query = "UPDATE `$table` SET $key = 'no' WHERE `account_id`='{$_SESSION['user']['account_id']}'";
@@ -364,9 +375,13 @@ class fm_dns_records {
 		$record_os = $record_regex = $record_text = null;
 		$record_type = ($selected_type == 'ALL') ? 'A' : $selected_type;
 		$action = ($new) ? 'create' : 'update';
+		if (isset($_POST['id_index']) && strpos($_POST['id_index'], 'update') !== false) {
+			$action = 'update';
+		}
 		$end = ($new) ? $start : 1;
 		$show_value = true;
 		$value_textarea = false;
+		$value_count = 0;
 
 		$rr_with_actions = array('A');
 
@@ -390,6 +405,14 @@ class fm_dns_records {
 		}
 		$domain = getNameFromID($parent_domain_id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_name');
 		
+		// Get supported record types
+		$supported_record_types = enumMYSQLSelect('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', 'record_type');
+		unset($supported_record_types[array_search('CUSTOM', $supported_record_types)]);
+		if (!getOption('url_rr_web_servers', $_SESSION['user']['account_id'], $_SESSION['module'])) {
+			unset($supported_record_types[array_search('URL', $supported_record_types)]);
+		}
+		sort($supported_record_types);
+
 		if ($new || ((currentUserCan('manage_records', $_SESSION['module']) || currentUserCan('manage_zones', $_SESSION['module'])) && $zone_access_allowed && ($new || $domain_id == $parent_domain_id))) {
 			if ($record_type == 'PTR') {
 				$input_box = '<input ';
@@ -409,17 +432,9 @@ class fm_dns_records {
 			
 			/** Resource Record types */
 			if ($selected_type == 'ALL') {
-				if ($new) {
-					$supported_record_types = enumMYSQLSelect('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', 'record_type');
-					unset($supported_record_types[array_search('CUSTOM', $supported_record_types)]);
-					if (!getOption('url_rr_web_servers', $_SESSION['user']['account_id'], $_SESSION['module'])) {
-						unset($supported_record_types[array_search('URL', $supported_record_types)]);
-					}
-					sort($supported_record_types);
-					$field_values['data']['Type'] = buildSelect($action . '[_NUM_][record_type]', '_NUM_', $supported_record_types, $record_type, 1, null, false, null, 'record-type');
-				} else {
-					$field_values['data']['Type'] = $this->getRRTypeLink($record_type);
-				}
+				// Build the record type select dropdown
+				$field_values['data']['Type'] = $this->getRRTypeLink($record_type, 'icon');
+				$field_values['data']['Type'] .= buildSelect($action . '[_NUM_][record_type]', '_NUM_', $supported_record_types, $record_type, 1, null, false, null, 'record-type');
 			}
 
 			if ($record_type == 'CAA') {
@@ -538,7 +553,7 @@ class fm_dns_records {
 				if ($new) {
 					$field_values['data']['Value']['Actions'] = '<p class="record-sub-value"><label><input type="checkbox" name="' . $action . '[_NUM_][PTR]" />' . __('Create PTR') . '</label></p>';
 				} else {
-					$field_values['data']['Value']['Actions'] .= '<p class="record-sub-value"><label><input type="checkbox" name="' . $action . '[_NUM_][PTR]" />';
+					$field_values['data']['Value']['Actions'] = '<p class="record-sub-value"><label><input type="checkbox" name="' . $action . '[_NUM_][PTR]" />';
 					$field_values['data']['Value']['Actions'] .= ($record_ptr_id) ? __('Update PTR') : __('Create PTR');
 					$field_values['data']['Value']['Actions'] .= '</label></p>';
 				}
@@ -556,7 +571,8 @@ class fm_dns_records {
 			$field_values['data']['Status'] = $status;
 
 			if (!$new) {
-				$field_values['data']['Actions'] = '<label><input type="checkbox" id="record_delete_' . $record_id . '" name="' . $action . '[_NUM_][Delete]" style="display: none;"/>' . $__FM_CONFIG['icons']['delete'] . '</label>';
+				$field_values['data']['Actions'] = ($record_skip_id) ? sprintf('<label class="view-original-record checked"><a class="tooltip-bottom" data-tooltip="%s"><i class="fa fa-exchange" aria-hidden="true"></i></a></label> ', __('View original record')) : '';
+				$field_values['data']['Actions'] .= '<label><input type="checkbox" id="record_delete_' . $record_id . '" name="' . $action . '[_NUM_][Delete]" style="display: none;"/>' . $__FM_CONFIG['icons']['delete'] . '</label>';
 			}
 		} else {
 			$domain = strlen($domain) > 23 ? substr($domain, 0, 20) . '...' : $domain;
@@ -565,7 +581,7 @@ class fm_dns_records {
 			
 			/** Resource Record types */
 			if ($selected_type == 'ALL') {
-				$field_values['data']['Type'] = $this->getRRTypeLink($record_type);
+				$field_values['data']['Type'] = $this->getRRTypeLink($record_type, 'name');
 			}
 
 			if ($record_type == 'CAA') {
@@ -631,14 +647,18 @@ class fm_dns_records {
 			if (currentUserCan('manage_records', $_SESSION['module']) && $zone_access_allowed && !in_array($selected_type, array('SOA', 'DOMAIN', 'CUSTOM'))) $field_values['data']['Status'] = '';
 			
 			if ((currentUserCan('manage_records', $_SESSION['module']) || currentUserCan('manage_zones', $_SESSION['module'])) && $zone_access_allowed && $domain_id != $parent_domain_id) {
-				$field_values['data']['Actions'] = '<input type="hidden" name="' . $action . '[_NUM_][record_skipped]" value="off" /><label><input type="checkbox" name="' . $action . '[_NUM_][record_skipped]" ';
+				$field_values['data']['Actions'] = sprintf('<label class="record-overwrite"><a class="tooltip-bottom" data-tooltip="%s"><i class="fa fa-exchange" aria-hidden="true"></i></a></label>', __('Replace record'));
+				$field_values['data']['Actions'] .= '<input type="hidden" name="' . $action . '[_NUM_][record_skipped]" value="off" /><label class="checkbox-image-swap"><a class="tooltip-left" data-tooltip="' . __('Toggle to import or skip the record') . '"><input type="checkbox" name="' . $action . '[_NUM_][record_skipped]" ';
 				if (in_array($record_id, $this->getSkippedRecordIDs($parent_domain_id))) {
 					$field_values['data']['Actions'] .= ' checked';
 					$field_values['class'] = 'disabled';
 				} else {
 					$field_values['data']['Actions'] .= null;
 				}
-				$field_values['data']['Actions'] .= '/>' . __('Skip Import') . '</label>';
+				$field_values['data']['Actions'] .= sprintf(' />
+					<i class="fa fa-check-circle unchecked positive" title="%s" aria-hidden="true"></i>
+					<i class="fa fa-minus-circle checked negative" title="%s" aria-hidden="true"></i></a></label>
+				', __('Skip Imported Record'), __('Include Imported Record'));
 			} elseif (!currentUserCan('manage_records', $_SESSION['module']) && $zone_access_allowed && $domain_id != $parent_domain_id) {
 				if (in_array($record_id, $this->getSkippedRecordIDs($parent_domain_id))) {
 					return null;
@@ -647,67 +667,99 @@ class fm_dns_records {
 		}
 
 		if ($new) {
-			$field_values['class'] = 'new-record build notice';
+			$field_values['class'] = null;
+			if (!in_array($include, ['get-record-overwrite-form', 'get-original-record'])) {
+				$field_values['class'][] = 'new-record';
+			}
+			$field_values['class'][] = 'build notice';
 			if (!isset($field_values['data']['Actions'])) $field_values['data']['Actions'] = '';
 		}
-		if (isset($field_values['data']['Actions'])) $field_values['data']['Actions'] .= sprintf('<div class="inline-record-actions" style="display: none;"><a class="inline-record-validate"><i class="fa fa-check" title="%s" aria-hidden="true"></i></a><a class="inline-record-cancel"><i class="fa fa-undo" title="%s" aria-hidden="true"></i></a></div>', __('Validate'), _('Cancel'));
-		
-		for ($i=$start; $i<=$end; $i++) {
-			$form .= '<tr class="' . $field_values['class'] . '">' . "\n";
-			foreach ($field_values['data'] as $key => $val) {
-				$num = ($new) ? $i : $record_id;
-				if (is_array($val)) {
-					$tmp_val = '';
-					foreach ($val as $subtitle => $subval) {
-						if (is_array($subval)) $subgroup = $subtitle;
-
-						if (in_array($subtitle, array('Append', 'Actions')) ||
-							($subtitle == 'Value' &&
-								$value_count == 2 &&
-								(array_key_exists('Append', $val) || array_key_exists('Actions', $val)) &&
-								array_key_exists('Value', $val)
-							)
-						) {
-							$subtitle = '';
-						}
-
-						if ($subtitle) $subtitle = sprintf('<p class="record-sub-value"><strong>%s</strong></p>', __($subtitle));
-
-						if (is_array($subval)) {
-							if ($new || $selected_type == 'ALL') {
-								$tmp_val .= sprintf('<div class="record-value-%s">', $subgroup);
-								foreach ($subval as $s => $v) {
-									if ($s) $subtitle = sprintf('<p class="record-sub-value"><strong>%s</strong></p>', __($s));
-									$tmp_val .= sprintf('<div>%s%s</div>', $subtitle, $v);
-								}
-								$tmp_val .= "</div>\n";
-							} else {
-								foreach ($subval as $s => $v) {
-									$tmp_val .= sprintf('%s</td><td>', $v);
-								}
-							}
-						} else {
-							$tmp_val .= (($new && $page_record_type == 'ALL') || !$subtitle || $selected_type == 'ALL') ? sprintf('<div>%s%s</div>', $subtitle, $subval) : sprintf('%s</td><td>', $subval);
-						}
-					}
-					$val = $tmp_val;
-					unset($tmp_val);
+		if ($include == 'get-record-overwrite-form') {
+			if ($new) {
+				$field_values['data']['Actions'] .= '
+					<input type="hidden" name="create[_NUM_][record_skip_id]" value="' . $record_id . '" />
+					<input type="hidden" name="update[_NUM_][record_skipped]" value="on" />
+				';
+			} else {
+				if (isset($field_values['class']) && is_string($field_values['class'])) {
+					$field_values['class'] = explode(' ', $field_values['class']);
 				}
-
-				$val = str_replace('_NUM_', $num, $val);
-
-				if (substr($val, -4) == '<td>') {
-					$val = substr($val, 0, -4);
-				}
-
-				if ($key == 'Value') {
-					if ($include == 'record-value-group-only') return $val;
-					$val = sprintf('<div class="record-value-group">%s</div>', $val);
-				}
-
-				$form .= ($key == 'Actions') ? "\t<td class=\"column-actions\">$val</td>\n" : "\t<td>$val</td>\n";
+				$field_values['data']['Actions'] .= '
+					<input type="hidden" name="update[' . intval($_POST['record_id']) . '][Delete]" value="on" />
+					<input type="hidden" name="update[_NUM_][record_skipped]" value="off" />
+				';
 			}
-			$form .= "</tr>\n";
+
+			$field_values['class'][] = 'overwrite-record';
+		}
+		if (is_array($field_values['class'])) $field_values['class'] = implode(' ', $field_values['class']);
+		if (isset($field_values['data']['Actions'])) $field_values['data']['Actions'] .= sprintf('<div class="inline-record-actions"%s><a class="inline-record-validate"><i class="fa fa-check" title="%s" aria-hidden="true"></i></a><a class="inline-record-cancel"><i class="fa fa-undo" title="%s" aria-hidden="true"></i></a></div>', ($include == 'get-record-overwrite-form') ? '' : ' style="display: none;"', __('Validate'), _('Cancel'));
+		
+		if ($include == 'get-original-record') {
+			$form = 'hello';
+			$form = '';
+		} else {
+			for ($i=$start; $i<=$end; $i++) {
+				$form .= '<tr class="' . $field_values['class'] . '"';
+				$form .= ($new && $include != 'get-record-overwrite-form') ? '' : ' data-record-id="' . $record_id . '"';
+				$form .= ">\n";
+				foreach ($field_values['data'] as $key => $val) {
+					$num = ($new) ? $i : $record_id;
+					if (is_array($val)) {
+						$tmp_val = '';
+						foreach ($val as $subtitle => $subval) {
+							if (is_array($subval)) $subgroup = $subtitle;
+
+							if (in_array($subtitle, array('Append', 'Actions')) ||
+								($subtitle == 'Value' &&
+									$value_count == 2 &&
+									(array_key_exists('Append', $val) || array_key_exists('Actions', $val)) &&
+									array_key_exists('Value', $val)
+								)
+							) {
+								$subtitle = '';
+							}
+
+							if ($subtitle) $subtitle = sprintf('<p class="record-sub-value"><strong>%s</strong></p>', __($subtitle));
+
+							if (is_array($subval)) {
+								if ($new || $selected_type == 'ALL') {
+									$tmp_val .= sprintf('<div class="record-value-%s">', $subgroup);
+									foreach ($subval as $s => $v) {
+										if ($s) $subtitle = sprintf('<p class="record-sub-value"><strong>%s</strong></p>', __($s));
+										$tmp_val .= sprintf('<div>%s%s</div>', $subtitle, $v);
+									}
+									$tmp_val .= "</div>\n";
+								} else {
+									foreach ($subval as $s => $v) {
+										$tmp_val .= sprintf('%s</td><td>', $v);
+									}
+								}
+							} else {
+								$tmp_val .= (($new && $page_record_type == 'ALL') || !$subtitle || $selected_type == 'ALL') ? sprintf('<div>%s%s</div>', $subtitle, $subval) : sprintf('%s</td><td>', $subval);
+							}
+						}
+						$val = $tmp_val;
+						unset($tmp_val);
+					}
+
+					$val = ($new && $include == 'get-record-overwrite-form')
+						? $val = str_replace(['create[_NUM_]', 'update[_NUM_]'], [sprintf('create[%s]', $num), sprintf('update[%s]', $num)], $val)
+						: str_replace('_NUM_', $num, $val);
+
+					if (substr($val, -4) == '<td>') {
+						$val = substr($val, 0, -4);
+					}
+
+					if ($key == 'Value') {
+						if ($include == 'record-value-group-only') return $val;
+						$val = sprintf('<div class="record-value-group">%s</div>', $val);
+					}
+
+					$form .= ($key == 'Actions') ? "\t<td class=\"column-actions\">$val</td>\n" : "\t<td>$val</td>\n";
+				}
+				$form .= "</tr>\n";
+			}
 		}
 		
 		return $form;
@@ -1145,16 +1197,20 @@ HTML;
 	 * @subpackage fmDNS
 	 *
 	 * @param string $record_type Record type to link to
+	 * @param string $display_type How to display the link (name or icon)
 	 * @return string
 	 */
-	private function getRRTypeLink($record_type) {
+	private function getRRTypeLink($record_type, $display_type = 'name') {
 		$uri = array();
 		foreach ($GLOBALS['URI'] as $k => $v) {
 			if ($k == 'p') continue;
 			if ($k == 'record_type') $v = $record_type;
 			$uri[] = sprintf('%s=%s', $k, $v);
 		}
-		return sprintf('<a href="%s?%s">%s</s>', $GLOBALS['basename'], join('&', $uri), $record_type);
+		return sprintf('<a href="%s?%s">%s</s>',
+			$GLOBALS['basename'], join('&', $uri),
+			($display_type == 'icon') ? sprintf('<a class="tooltip-bottom" data-tooltip="%s"><span class="icon"><i class="fa fa-anchor" aria-hidden="true"></i></span></a>', sprintf('View all %s records', $record_type)) : $record_type
+		);
 	}
 	
 
@@ -1185,7 +1241,7 @@ HTML;
 
 		/** Get real record_type */
 		if ($record_type == 'ALL' || !isset($record_type)) {
-			$record_type = ($create_update == 'update') ? getNameFromID(array_keys($content[$create_update])[0], 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', 'record_', 'record_id', 'record_type') : $content[$create_update][array_keys($content[$create_update])[0]]['record_type'];
+			$record_type = $content[$create_update][array_keys($content[$create_update])[0]]['record_type'];
 		}
 
 		if (isset($content[$create_update]['soa_template_chosen']) && $content[$create_update]['soa_template_chosen']) {
@@ -1237,7 +1293,7 @@ HTML;
 		if (!count($sql_records) && $record_type == 'SOA') {
 			return $data_array;
 		}
-		$raw_changes = compareValues($data_array, $sql_records);
+		$raw_changes = @compareValues($data_array, $sql_records);
 		if (count($raw_changes)) {
 			foreach ($raw_changes as $i => $data_array) {
 				foreach ($exclude_keys as $key) {
@@ -1245,7 +1301,7 @@ HTML;
 						unset($sql_records[$i][$key]);
 					}
 				}
-				$changes[$i] = array_merge((array) $sql_records[$i], (array) $raw_changes[$i]);
+				$changes[$i] = @array_merge((array) $sql_records[$i], (array) $raw_changes[$i]);
 			}
 		} else {
 			return $data_array;
@@ -1437,8 +1493,8 @@ HTML;
 		if (!$allow_null && !strlen($record_name)) return false;
 		
 		/** Ensure singleton RR type from existing records */
-		$sql = ($record_type != 'CNAME') ? " AND record_type='CNAME'" : " AND record_id!=$id";
-		basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', 'record_id', 'record_', "AND record_name='$record_name' AND domain_id=$domain_id $sql AND record_status='active'", null, false, 'ASC');
+		$sql = ($record_type != 'CNAME') ? " AND record_type='CNAME'" : '';
+		basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', 'record_id', 'record_', "AND record_name='$record_name' AND domain_id=$domain_id AND record_id!=$id $sql AND record_status='active'", null, false, 'ASC');
 		if ($fmdb->num_rows) {
 			foreach ($fmdb->last_result as $res_array) {
 				if (isset($_POST['update']) && is_array($_POST['update']) 
