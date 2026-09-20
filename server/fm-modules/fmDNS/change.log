@@ -2,6 +2,7 @@
 ==================
 * Server - [improvement] Added icon to server groups that have also-notify enabled.
 * Server - [improvement] Added ability to sort zone file A records by IP address instead of by name. (Issue #734)
+* Server - [improvement] Pressing ENTER while in a record input field triggers the form validation for that line.
 
 7.4.6 (2026-09-06)
 ==================

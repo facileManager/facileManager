@@ -39,12 +39,26 @@ $(document).ready(function() {
 		var KEYCODE_ESC = 27;
 		
 		$(document).keyup(function(e) {
-			if (e.keyCode == KEYCODE_ESC) { 
-				var $row_element = $(":focus").parents("tr");
-				if ($row_element.hasClass("notice")) {
+			var $focused = $(":focus");
+			if (!$focused.length || $focused.closest(".select2-container").length || $focused.is("select, .select2-search__field")) {
+				return;
+			}
+			if (!$focused.is("input[type=\"text\"], input:not([type]), textarea")) {
+				return;
+			}
+
+			if (e.keyCode == KEYCODE_ESC) {
+				var $row_element = $focused.parents("tr");
+				if ($row_element.hasClass("notice") || $row_element.hasClass("record-changed")) {
 					$row_element.find(".inline-record-cancel").click();
 				}
-			} 
+			}
+			if (e.keyCode == KEYCODE_ENTER) {
+				var $row_element = $focused.parents("tr");
+				if ($row_element.hasClass("notice") || $row_element.hasClass("record-changed")) {
+					$row_element.find(".inline-record-validate").click();
+				}
+			}
 		});
 
 		$(window).on("beforeunload", function() {
