@@ -879,6 +879,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 							if (isset($zone_result[$i]->parent_domain_id)) {
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->parent_domain_id);
 								if ($fmdb->num_rows) $file_ext = '.' . $zone_result[$i]->parent_domain_id;
+							} elseif ($zone_result[$i]->domain_name == '.') {
+								$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 							} else {
 								$zone_result[$i]->parent_domain_id = $zone_result[$i]->domain_id;
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->domain_id);
@@ -975,6 +977,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			}
 
 			for ($i=0; $i < $count; $i++) {
+				/** Prepare for fmDNS custom url-redirect */
 				if ($zone_result[$i]->domain_type == 'url-redirect') {
 					$zone_result[$i]->domain_type = 'primary';
 				}
@@ -1002,12 +1005,18 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				
 				/** Valid SOA and NS records must exist */
 				if ((getSOACount($zone_result[$i]->domain_id) && getNSCount($zone_result[$i]->domain_id)) ||
-					$zone_result[$i]->domain_type != 'primary') {
+					!in_array($zone_result[$i]->domain_type, ['primary', 'redirect'])) {
 
 					$domain_name_file = $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name));
 					$domain_name = isset($zone_result[$i]->domain_name_file) ? $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name_file)) : $domain_name_file;
 					list ($domain_type, $auto_zone_options) = $this->processServerGroups($zone_result[$i], $server_id, $view_id);
-					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
+
+					/** Check minimum version for redirect zones */
+					if ($domain_type == 'redirect' && version_compare($server_version, '9.9.0', '<')) {
+						continue;
+					}
+
+					$zones .= sprintf('zone "%s" {', ($domain_name == '.') ? $domain_name : trimFullStop($domain_name)) . "\n";
 					$zones .= "\ttype $domain_type;\n";
 					$default_file_ext = $file_ext = '';
 					
@@ -1015,6 +1024,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					if (isset($zone_result[$i]->parent_domain_id)) {
 						basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->parent_domain_id);
 						if ($fmdb->num_rows) $file_ext = '.' . $zone_result[$i]->parent_domain_id;
+					} elseif ($zone_result[$i]->domain_name == '.') {
+						$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 					} else {
 						$zone_result[$i]->parent_domain_id = $zone_result[$i]->domain_id;
 						basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->domain_id);
@@ -1029,14 +1040,15 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					switch($domain_type) {
 						case 'primary':
 						case 'secondary':
+						case 'redirect':
 							$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
 							$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
 							$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
 							$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
 							/** Build zone file */
-							$zone_file_contents = ($domain_type == 'primary') ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
+							$zone_file_contents = (in_array($domain_type, ['primary', 'redirect'])) ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
 							if ($zone_file_contents != null) {
-								if (version_compare($server_version, '9.16.12', '<')) {
+								if ($domain_type == 'primary' && version_compare($server_version, '9.16.12', '<')) {
 									$domain_type = 'master';
 								}
 								$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
@@ -1197,6 +1209,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 							if (isset($zone_result->parent_domain_id)) {
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result->parent_domain_id);
 								if ($fmdb->num_rows) $file_ext = '.' . $zone_result->parent_domain_id;
+							} elseif ($zone_result->domain_name == '.') {
+								$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 							} else {
 								$zone_result->parent_domain_id = $zone_result->domain_id;
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result->domain_id);

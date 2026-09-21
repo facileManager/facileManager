@@ -3045,3 +3045,47 @@ function upgradefmDNS_744($__FM_CONFIG, $running_version) {
 	return true;
 }
 
+
+/** 7.5.0 */
+function upgradefmDNS_750($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '7.4.4', '<') ? upgradefmDNS_744($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}domains` CHANGE `domain_type` `domain_type` ENUM('primary','secondary','forward','stub','redirect') NOT NULL DEFAULT 'primary'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'allow-query'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'allow-query-on'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'dlz'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'max-records'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PR' WHERE `def_option` = 'max-zone-ttl'";
+	$queries[] = <<<INSERTSQL
+INSERT IGNORE INTO  `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` (
+	`def_function` ,
+	`def_option` ,
+	`def_type` ,
+	`def_multiple_values` ,
+	`def_clause_support`,
+	`def_zone_support`,
+	`def_dropdown`,
+	`def_minimum_version`
+	)
+VALUES 
+('options', 'max-records-per-type', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28'),
+('options', 'max-types-per-name', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28')
+;
+INSERTSQL;
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	setOption('version', '7.5.0', 'auto', false, 0, 'fmDNS');
+	
+	return true;
+}
+
