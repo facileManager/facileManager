@@ -1058,7 +1058,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 							case 'primary':
 							case 'secondary':
 							case 'redirect':
-							$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
+								$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
 								$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
 								$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
 								$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
