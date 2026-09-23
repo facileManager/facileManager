@@ -204,6 +204,7 @@ if (!function_exists('installfmDNSSchema')) {
     `account_id` int(11) NOT NULL DEFAULT '1',
     `domain_id` int(11) NOT NULL DEFAULT '0',
     `record_ptr_id` int(11) NOT NULL DEFAULT '0',
+    `record_skip_id` INT NOT NULL DEFAULT '0',
     `record_timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `record_name` varchar(255) DEFAULT '@',
     `record_value` mediumtext,

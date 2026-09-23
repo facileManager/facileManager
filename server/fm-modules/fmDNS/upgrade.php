@@ -3066,7 +3066,6 @@ function upgradefmDNS_747($__FM_CONFIG, $running_version) {
 	}
 
 	setOption('version', '7.4.7', 'auto', false, 0, 'fmDNS');
-	setOption('version', '7.5.0', 'auto', false, 0, 'fmDNS');
 	
 	return true;
 }
@@ -3153,6 +3152,10 @@ INSERTSQL;
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV',`def_minimum_version` = '9.16.0' WHERE `def_option` = 'resolver-query-timeout' AND `def_function` = 'options'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV',`def_zone_support` = NULL WHERE `def_option` = 'root-key-sentinel' AND `def_function` = 'options'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OSV' WHERE `def_option` = 'send-cookie' AND `def_function` = 'options'";
+
+	if (!columnExists("fm_{$__FM_CONFIG['fmDNS']['prefix']}records", 'record_skip_id')) {
+		$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}records` ADD `record_skip_id` INT NOT NULL DEFAULT '0' AFTER `record_ptr_id`";
+	}
 
 	/** Run queries */
 	if (isset($queries) && count($queries) && $queries[0]) {

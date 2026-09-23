@@ -1034,7 +1034,7 @@ function buildSQLRecords($record_type, $domain_id) {
 function compareValues($data_array, $sql_records) {
 	$changes = array();
 	foreach ($data_array as $key => $val) {
-		$diff = array_diff_assoc((array) $data_array[$key], (array) $sql_records[$key]);
+		$diff = @array_diff_assoc((array) $data_array[$key], (array) $sql_records[$key]);
 		if ($diff) {
 			$changes[$key] = $diff;
 		}
