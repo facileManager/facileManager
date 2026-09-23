@@ -32,7 +32,7 @@ function upgradefmDNSSchema($running_version) {
 	}
 	
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '7.4.4', '<') ? upgradefmDNS_744($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '7.5.0', '<') ? upgradefmDNS_750($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -2986,7 +2986,9 @@ function upgradefmDNS_720b1($__FM_CONFIG, $running_version) {
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` CHANGE `soa_master_server` `soa_master_server` VARCHAR(255) NOT NULL";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` CHANGE `soa_email_address` `soa_email_address` VARCHAR(255) NOT NULL";
 	$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` CHANGE `soa_ttl` `soa_ncache` VARCHAR(50) NULL DEFAULT '1200'";
-	$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` ADD `soa_ttl` VARCHAR(50) NULL DEFAULT '1200' AFTER `soa_name`";
+	if (!columnExists("fm_{$__FM_CONFIG['fmDNS']['prefix']}soa", 'soa_ttl')) {
+		$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` ADD `soa_ttl` VARCHAR(50) NULL DEFAULT '1200' AFTER `soa_name`";
+	}
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}soa` SET `soa_ttl` = `soa_ncache`";
 	
 	/** Run queries */
@@ -3057,8 +3059,14 @@ function upgradefmDNS_750($__FM_CONFIG, $running_version) {
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'allow-query'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'allow-query-on'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'dlz'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'masterfile-format'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSBR',`def_clause_support` = 'OVZ',`def_minimum_version` = '9.9.0' WHERE `def_option` = 'masterfile-style'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PSR' WHERE `def_option` = 'max-records'";
 	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PR' WHERE `def_option` = 'max-zone-ttl'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_zone_support` = 'PS' WHERE `def_option` = 'max-ixfr-ratio'";
+	if (!columnExists("fm_{$__FM_CONFIG['fmDNS']['prefix']}functions", 'def_removed_version')) {
+		$queries[] = "ALTER TABLE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` ADD `def_removed_version` VARCHAR(20) NULL DEFAULT NULL AFTER `def_minimum_version`";
+	}
 	$queries[] = <<<INSERTSQL
 INSERT IGNORE INTO  `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` (
 	`def_function` ,
@@ -3068,14 +3076,61 @@ INSERT IGNORE INTO  `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` (
 	`def_clause_support`,
 	`def_zone_support`,
 	`def_dropdown`,
-	`def_minimum_version`
+	`def_minimum_version`,
+	`def_removed_version`
 	)
 VALUES 
-('options', 'max-records-per-type', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28'),
-('options', 'max-types-per-name', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28')
+('options', 'max-records-per-type', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28', NULL),
+('options', 'max-types-per-name', '( integer )', 'no', 'OVZ', 'PSR', 'no', '9.18.28', NULL),
+
+('options', 'min-transfer-rate-in', '( integer integer )', 'no', 'OVZ', 'SB', 'no', '9.20.7', NULL),
+('options', 'notify-defer', '( integer )', 'no', 'OVZ', 'PS', 'no', '9.21.9', NULL),
+('options', 'allow-proxy', '( address_match_element )', 'yes', 'OV', NULL, 'no', '9.19.19', NULL),
+('options', 'allow-proxy-on', '( address_match_element )', 'yes', 'OV', NULL, 'no', '9.19.19', NULL),
+('options', 'dns64-contact', '( string )', 'no', 'OV', NULL, 'no', '9.8.0', NULL),
+('options', 'dns64-server', '( string )', 'no', 'OV', NULL, 'no', '9.8.0', NULL),
+('options', 'max-query-count', '( integer )', 'no', 'OV', NULL, 'no', '9.18.33', NULL),
+('options', 'max-query-restarts', '( integer )', 'no', 'OV', NULL, 'no', '9.20.1', NULL),
+('options', 'max-validation-failures-per-fetch', '( integer )', 'no', 'OV', NULL, 'no', '9.17.0', NULL),
+('options', 'max-validations-per-fetch', '( integer )', 'no', 'OV', NULL, 'no', '9.17.0', NULL),
+('options', 'notify-defer', '( integer )', 'no', 'OVZ', 'PS', 'no', '9.21.9', NULL),
+('options', 'resolver-use-dns64', '( yes | no )', 'no', 'OV', NULL, 'yes', '9.19.18', NULL),
+('options', 'sig0key-checks-limit', '( integer )', 'no', 'OV', NULL, 'no', '9.20.7', NULL),
+('options', 'sig0message-checks-limit', '( integer )', 'no', 'OV', NULL, 'no', '9.20.7', NULL),
+('options', 'trust-anchor-telemetry', '( integer )', 'no', 'OV', NULL, 'no', '9.11.0', NULL),
+('options', 'dnsrps-library', '( quoted_string )', 'no', 'O', NULL, 'no', '9.19.24', NULL),
+('options', 'responselog', '( yes | no )', 'no', 'O', NULL, 'yes', '9.20.3', NULL),
+('options', 'sig0checks-quota', '( integer )', 'no', 'O', NULL, 'no', '9.20.0', NULL),
+('options', 'sig0checks-quota-exempt', '( address_match_element )', 'yes', 'O', NULL, 'no', '9.20.0', NULL),
+('options', 'tcp-reuse-timeout', '( integer )', 'no', 'O', NULL, 'no', '9.20.26', NULL),
+('options', 'require-cookie', '( yes | no )', 'no', 'S', NULL, 'yes', '9.19.6', NULL),
+('tls', 'cipher-suites', '( string )', 'no', 'T', NULL, 'no', '9.19.0', NULL)
 ;
 INSERTSQL;
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_removed_version` = '9.18.0' WHERE `def_option` IN (
+		'acache-cleaning-interval', 'acache-enable', 'additional-from-auth', 'additional-from-cache',
+		'cleaning-interval', 'dnssec-enable', 'dnssec-lookaside', 'max-acache-size', 'allow-v6-synthesis',
+		'filter-aaaa', 'filter-aaaa-on-v4', 'filter-aaaa-on-v6', 'geoip-use-ecs', 'queryport-pool-ports',
+		'queryport-pool-updateinterval', 'use-queryport-pool'
+		)";
+
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_removed_version` = '9.20.0' WHERE `def_option` IN (
+		'alt-transfer-source', 'alt-transfer-source-v6', 'use-alt-transfer-source', 'auto-dnssec',
+		'coresize', 'datasize', 'dscp', 'glue-cache', 'lock-file', 'random-device', 'reserved-sockets',
+		'resolver-nonbackoff-tries', 'resolver-retry-interval', 'stacksize', 'tkey-dhkey', 'topology',
+		'root-delegation-only exclude'
+		)";
 	
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'Z' WHERE `def_option` = 'inline-signing' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'S' WHERE `def_option` = 'tcp-keepalive' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV' WHERE `def_option` = 'disable-algorithms' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV' WHERE `def_option` = 'disable-ds-digests' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OVZ' WHERE `def_option` = 'dnssec-loadkeys-interval' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OSVZ' WHERE `def_option` = 'request-expire' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV',`def_minimum_version` = '9.16.0' WHERE `def_option` = 'resolver-query-timeout' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV',`def_zone_support` = NULL WHERE `def_option` = 'root-key-sentinel' AND `def_function` = 'options'";
+	$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OSV' WHERE `def_option` = 'send-cookie' AND `def_function` = 'options'";
+
 	/** Run queries */
 	if (isset($queries) && count($queries) && $queries[0]) {
 		foreach ($queries as $schema) {

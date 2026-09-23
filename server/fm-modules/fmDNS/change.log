@@ -6,7 +6,7 @@
 * Server - [improvement] Removed an unnecessary click during zone file imports.
 * Server - [improvement] Pressing ENTER while in a record input field triggers the form validation for that line.
 * Server - [improvement] Added the 'redirect' zone type.
-* Server - [improvement] Added the 'max-records-per-type' and 'max-types-per-name' options.
+* Server - [improvement] Added support for missing block statements and added messaging when they have been removed from BIND.
 
 7.4.6 (2026-09-06)
 ==================
