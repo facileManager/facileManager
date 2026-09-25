@@ -1,3 +1,7 @@
+7.4.8 (2026-??-??)
+==================
+* Server - [bug] Fixed PHP deprecation warning when editing forward type zones based on a template.
+
 7.4.7 (2026-09-23)
 ==================
 * Server - [bug] Fixed missing URI record type link when viewing all records.
