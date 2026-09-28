@@ -34,14 +34,29 @@ class fm_users {
 		$results = $fmdb->last_result;
 
 		$start = $_SESSION['user']['record_count'] * ($page - 1);
-		echo displayPagination($page, $total_pages);
+		if ($type == 'keys' || currentUserCan('manage_users')) {
+			$bulk_actions_list = array(_('Enable'), _('Disable'), _('Delete'));
+		}
+		echo displayPagination($page, $total_pages, buildBulkActionMenu($bulk_actions_list));
 
 		$table_info = array(
 						'class' => 'display_results sortable',
 						'id' => 'table_edits',
 						'name' => 'users'
 					);
-		$title_array[] = array('class' => 'header-tiny header-nosort');
+		if (is_array($bulk_actions_list)) {
+			$title_array[] = array(
+								'title' => '<input type="checkbox" class="tickall" onClick="toggle(this, \'bulk_list[]\')" />',
+								'class' => 'header-tiny header-nosort'
+							);
+		} else {
+			$title_array[] = array(
+				'class' => 'header-tiny header-nosort'
+			);
+		}
+		$title_array[] = array(
+			'class' => 'header-tiny header-nosort'
+		);
 
 		if ($type == 'users') {
 			$title_array[] = array('title' => _('Login'), 'rel' => 'user_login');
@@ -635,7 +650,9 @@ class fm_users {
 				$icons = implode(' ', $icons);
 			}
 
-			$column = "<td>$star $template_user</td>
+			$column = "
+			<td>$checkbox</td>
+			<td>$star $template_user</td>
 			<td>{$row->user_login} $icons</td>
 			<td>$last_login</td>
 			<td>$user_ipaddr</td>
@@ -648,6 +665,7 @@ class fm_users {
 			if ($current_user_can_do_everything || (!groupCan($row->group_id, 'do_everything') && $current_user_can_manage_users)) {
 				$edit_status = '<a class="edit_form_link" name="' . $type . '">' . $__FM_CONFIG['icons']['edit'] . '</a>';
 				$edit_status .= '<a name="' . $type . '" class="delete">' . $__FM_CONFIG['icons']['delete'] . '</a>';
+				$checkbox = '<input type="checkbox" name="bulk_list[]" value="' . $row->group_id .'" />';
 			} else {
 				$edit_status = $id = '';
 			}
@@ -660,7 +678,9 @@ class fm_users {
 			$group_members = join(', ', (array) $group_members);
 			if (!$group_members) $group_members = sprintf('<i>%s</i>', _('None'));
 			
-			$column = "<td>$star</td>
+			$column = "
+			<td>$checkbox</td>
+			<td>$star</td>
 			<td>{$row->group_name}</td>
 			<td>$group_members</td>
 			<td>" . nl2br($row->group_comment) . "</td>";
@@ -676,6 +696,7 @@ class fm_users {
 				$edit_status .= ($row->key_status == 'active') ? $__FM_CONFIG['icons']['disable'] : $__FM_CONFIG['icons']['enable'];
 				$edit_status .= '</a>';
 				$edit_status .= '<a name="' . $type . '" class="delete">' . $__FM_CONFIG['icons']['delete'] . '</a>';
+				$checkbox = '<input type="checkbox" name="bulk_list[]" value="' . $row->key_id .'" />';
 			}
 
 			if ($current_user_can_manage_users) {
@@ -700,6 +721,7 @@ class fm_users {
 
 			$icons = implode(' ', $icons);
 			$column = "
+			<td>$checkbox</td>
 			<td></td>
 			$user_column
 			<td>{$row->key_name}{$icons}</td>
