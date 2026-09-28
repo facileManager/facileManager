@@ -4343,3 +4343,26 @@ if (!function_exists('json_validate')) {
 }
 
 
+
+/**
+ * Gets the date/time format
+ *
+ * @since 6.1.0
+ * @package facileManager
+ *
+ * @param boolean $set_timezone Whether or not to set the timezone for date() use
+ * @return array
+ */
+function getDateTimeFormat($set_timezone = false) {
+	/** Get datetime formatting */
+	$date_format = getOption('date_format', $_SESSION['user']['account_id']);
+	$time_format = getOption('time_format', $_SESSION['user']['account_id']);
+
+	if ($set_timezone) {
+		setTimezone();
+	}
+
+	return [$date_format, $time_format];
+}
+
+

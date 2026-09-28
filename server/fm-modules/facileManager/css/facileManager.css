@@ -1158,6 +1158,16 @@ input.text_icon {
 	padding-right: 24px;
 }
 
+.form-table div.choices {
+	width: 0;
+}
+.form-table div.choices th {
+	text-align: unset;
+	padding: unset;
+	padding-top: 7px;
+	font-size: 12px;
+}
+
 i.text_icon {
 	cursor: pointer;
 	position: relative;

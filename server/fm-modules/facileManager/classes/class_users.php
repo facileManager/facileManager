@@ -557,10 +557,13 @@ class fm_users {
 	 */
 	function displayRow($row, $type) {
 		global $__FM_CONFIG, $fm_name;
+
+		$classes = [];
 		
 		$property = rtrim($type, 's') . '_status';
-		$disabled_class = ($row->$property == 'disabled') ? ' class="disabled"' : null;
+		if ($row->$property == 'disabled') $classes[] = 'disabled';
 		$icons = null;
+		$checkbox = null;
 
 		$current_user_can_do_everything = currentUserCan('do_everything');
 		$current_user_can_manage_users = currentUserCan('manage_users');
@@ -581,6 +584,7 @@ class fm_users {
 							$edit_status .= '<a class="status_form_link" rel="';
 							$edit_status .= ($row->user_status == 'active') ? 'disabled">' . $__FM_CONFIG['icons']['disable'] : 'active">' . $__FM_CONFIG['icons']['enable'];
 							$edit_status .= '</a>';
+							$checkbox = '<input type="checkbox" name="bulk_list[]" value="' . $row->user_id .'" />';
 						}
 
 						/** Cannot change password without mail_enable defined */
@@ -678,16 +682,36 @@ class fm_users {
 				$user_column = sprintf('<td>%s</td>', getNameFromID($row->user_id, 'fm_users', 'user_', 'user_id', 'user_login'));
 			}
 
-			$column = "<td></td>
+			$icons = [];
+			if ($row->key_lifetime) {
+				$now = strtotime('now');
+				$key_expires = strtotime(
+					'+ ' . $row->key_lifetime,
+					(int) $row->key_not_valid_before
+				);
+				if ($key_expires <= $now) {
+					$classes[] = 'attention';
+					$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-question-circle" aria-hidden="true"></i></a>', __('This key has expired.'));
+				}
+				list($date_format, $time_format) = getDateTimeFormat(true);
+
+				$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-clock-o" aria-hidden="true"></i></a>', sprintf(_('API key expires: %s'), date($date_format . ' ' . $time_format . ' e', $key_expires)));
+			}
+
+			$icons = implode(' ', $icons);
+			$column = "
+			<td></td>
 			$user_column
-			<td>{$row->key_name}</td>
+			<td>{$row->key_name}{$icons}</td>
 			<td>{$row->key_token}</td>
 			<td>{$row->key_comment}</td>";
 			$name = $row->key_token;
 		}
+
+		$class = 'class="' . implode(' ', $classes) . '"';
 		
 		echo <<<HTML
-		<tr id="$id" name="$name"$disabled_class>
+		<tr id="$id" name="$name" $class>
 			$column
 			<td class="column-actions">$edit_status</td>
 		</tr>
@@ -1204,7 +1228,7 @@ PERM;
 			if (!$fmdb->num_rows) $unique_key = true;
 		}
 
-		$query = sprintf("INSERT INTO fm_keys (`account_id`, `user_id`, `key_token`, `key_secret`) VALUES (%d, %d, '%s', '%s')",
+		$query = sprintf("INSERT INTO fm_keys (`account_id`, `user_id`, `key_token`, `key_secret`, `key_not_valid_before`) VALUES (%d, %d, '%s', '%s', UNIX_TIMESTAMP())",
 			$_SESSION['user']['account_id'], $_SESSION['user']['id'], $key_token, password_hash($key_secret, PASSWORD_DEFAULT));
 		$fmdb->query($query);
 		
@@ -1227,7 +1251,11 @@ PERM;
 			_('Secret'), $key_secret
 		);
 		
-		$popup_footer = buildPopup('footer', _('OK'), array('cancel_button' => 'cancel'), 'admin-users.php?type=keys');
+		$request_uri = $_POST['request_uri'] ?? [];
+		$query = is_array($request_uri) ? http_build_query($request_uri) : '';
+		$link = $query !== '' ? htmlspecialchars('?' . $query, ENT_QUOTES, 'UTF-8') : null;
+
+		$popup_footer = buildPopup('footer', _('OK'), array('cancel_button' => 'cancel'), $link);
 
 		return $popup_header . $message . $popup_footer;
 	}
@@ -1367,7 +1395,22 @@ PERM;
 
 		$popup_header = buildPopup('header', _('API Key Details'));
 		$popup_footer = buildPopup('footer');
-		
+
+		/** Key expiry Section */
+		$api_key_lifetime_unlimited_checked = 'checked';
+		$api_key_lifetime = explode(' ', (string) $results->key_lifetime);
+		if (count($api_key_lifetime) < 8) {
+			 /** Default to 15 minutes if not set */
+			$api_key_lifetime = array_merge([0, 'months'], [0, 'days'], [0, 'hours'], [0, 'minutes']);
+			$api_key_lifetime_unlimited_checked = '';
+		}
+		$api_key_lifetime_list = [
+			'months' => buildSelect('api_key_lifetime[months]', 'api_key_lifetime_M', range(0, 12), $api_key_lifetime[0]),
+			'days' => buildSelect('api_key_lifetime[days]', 'api_key_lifetime_d', range(0, 31), $api_key_lifetime[2]),
+			'hours' => buildSelect('api_key_lifetime[hours]', 'api_key_lifetime_h', range(0, 23), $api_key_lifetime[4]),
+			'minutes' => buildSelect('api_key_lifetime[minutes]', 'api_key_lifetime_m', range(0, 59), $api_key_lifetime[6])
+		];
+
 		$return_form = $popup_header;
 		$return_form .= sprintf('
 			<form id="fm_api_key_form">
@@ -1389,6 +1432,23 @@ PERM;
 									<td><input type="text" id="key_name" name="key_name" size="40" value="%s" maxlength="%d" /></td>
 								</tr>
 								<tr>
+									<th><label for="key_lifetime">%s</label></th>
+									<td>
+										<input type="checkbox" id="api_key_lifetime_unlimited" name="api_key_lifetime_unlimited" value="yes" %s /><label for="api_key_lifetime_unlimited">%s</label>
+										<div class="choices">
+											<table>
+											<thead><th>%s</th><th>%s</th><th>%s</th><th>%s</th></thead>
+											<tr>
+												<td>%s</td>
+												<td>%s</td>
+												<td>%s</td>
+												<td>%s</td>
+											</tr>
+											</table>
+										</div>
+									</td>
+								</tr>
+								<tr>
 									<th width="33%%" scope="row"><label for="key_comment">%s</label></th>
 									<td width="67%%"><textarea id="key_comment" name="key_comment" rows="4" cols="40">%s</textarea></td>
 								</tr>
@@ -1399,9 +1459,24 @@ PERM;
 			</div>
 			%s
 			</form>
+			<script>
+				$(document).ready(function() {
+					$(".form-table select").select2({
+						minimumResultsForSearch: -1
+					});
+					$("select.wide_select").select2({
+						width: "300px",
+						minimumResultsForSearch: -1
+					});
+					$("#api_key_lifetime_unlimited").click();
+				});
+			</script>
 		', $results->key_id, _('Details'),
 			_('Key'), $results->key_token,
 			_('Key Name'), $results->key_name, $key_name_length,
+			_('Key Lifetime'), $api_key_lifetime_unlimited_checked, _('Unlimited'),
+			_('Months'), _('Days'), _('Hours'), _('Minutes'),
+			$api_key_lifetime_list['months'], $api_key_lifetime_list['days'], $api_key_lifetime_list['hours'], $api_key_lifetime_list['minutes'],
 			_('Comment'), $results->key_comment,
 			$popup_footer);
 		
@@ -1425,10 +1500,40 @@ PERM;
 		basicGet('fm_keys', $_POST['key_id'], 'key_', 'key_id');
 		$results = $fmdb->last_result;
 
+		// Key lifetime
+		$api_key_lifetime = 0;
+		// Convert api_key_lifetime[] into a single variable
+		$limits = [
+			'months' => 12,
+			'days' => 31,
+			'hours' => 23,
+			'minutes' => 59,
+		];
+
+		$lifetime = array_fill_keys(array_keys($limits), 0);
+
+		foreach ($limits as $unit => $max) {
+			$value = $details['api_key_lifetime'][$unit] ?? null;
+
+			if ($value !== null && verifyNumber($value, 0, $max, false)) {
+				$lifetime[$unit] = (int) $value;
+			}
+		}
+
+		if (array_sum($lifetime) !== 0 && !isset($details['api_key_lifetime_unlimited'])) {
+			$api_key_lifetime = implode(' ', [
+				"{$lifetime['months']} months",
+				"{$lifetime['days']} days",
+				"{$lifetime['hours']} hours",
+				"{$lifetime['minutes']} minutes",
+			]);
+		}
+
 		if (($fmdb->num_rows && $results[0]->user_id == $_SESSION['user']['id']) || currentUserCan('manage_users')) {
-			$query = sprintf("UPDATE fm_keys SET key_name='%s', key_comment='%s' WHERE key_id=%d",
+			$query = sprintf("UPDATE fm_keys SET key_name='%s', key_comment='%s', key_lifetime='%s' WHERE key_id=%d",
 				$details['key_name'],
 				$details['key_comment'],
+				$api_key_lifetime,
 				$results[0]->key_id);
 			$fmdb->query($query);
 
@@ -1438,6 +1543,7 @@ PERM;
 			
 			$log_message = sprintf(_("Edited API key '%s':\n"), $results[0]->key_token);
 			$log_message .= formatLogKeyData('key_', 'Name', $details['key_name']);
+			$log_message .= formatLogKeyData('key_', 'Lifetime', ($api_key_lifetime) ? $api_key_lifetime : _('Unlimited'));
 			$log_message .= formatLogKeyData('key_', 'Comment', $details['key_comment']);
 
 			addLogEntry($log_message, $fm_name);

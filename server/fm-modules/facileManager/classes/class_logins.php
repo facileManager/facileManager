@@ -756,18 +756,31 @@ This link expires in %s.',
 	function doAPIAuth($token, $secret, $authkey = 'default') {
 		global $fmdb;
 
+		// Get API key from token
 		$result = $fmdb->get_results("SELECT * FROM `fm_keys` WHERE `key_status`='active' AND `key_token`='$token' AND `account_id`='" . getAccountID($authkey) . "'");
 		if (!$fmdb->num_rows) {
 			return false;
 		}
 		$apikey = $result[0];
+
+		// Check if key lifetime is valid
+		if ($apikey->key_lifetime) {
+			$now = strtotime('now');
+			$key_expires = strtotime(
+				'+ ' . $apikey->key_lifetime,
+				(int) $apikey->key_not_valid_before
+			);
+			if ($key_expires <= $now) {
+				return false;
+			}
+		}
 		
-		/** Check token secret */
-		/** PHP hashing */
+		// Check token secret
 		if (!password_verify($secret, $apikey->key_secret)) {
 			return false;
 		}
 		
+		// Get associated user account
 		$result = $fmdb->get_results("SELECT * FROM `fm_users` WHERE `user_status`='active' AND `user_template_only`='no' AND `user_id`=" . $apikey->user_id . " AND `account_id`='" . getAccountID($authkey) . "'");
 		if (!$fmdb->num_rows) {
 			return false;

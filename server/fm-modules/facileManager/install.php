@@ -431,6 +431,8 @@ CREATE TABLE IF NOT EXISTS `$database`.`fm_keys` (
   `key_name` varchar(255) NULL,
   `key_token` varchar(255) NOT NULL,
   `key_secret` varchar(255) NOT NULL,
+  `key_not_valid_before` INT NOT NULL DEFAULT '0',
+  `key_lifetime` VARCHAR(100) NULL DEFAULT NULL,
   `key_comment` text NULL,
   `key_status` enum('active','disabled','deleted') NOT NULL DEFAULT 'active',
   PRIMARY KEY (`key_id`),

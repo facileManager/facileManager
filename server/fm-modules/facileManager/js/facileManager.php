@@ -1365,6 +1365,15 @@ if (!isset($__FM_CONFIG)) {
 		return false;
 	});
 
+	/* API Key Lifetime */
+	$("#manage_item_contents").delegate("#api_key_lifetime_unlimited", "click", function(e) {
+		if ($(this).is(":checked")) {
+			$("div.choices").slideUp();
+		} else {
+			$("div.choices").show("slow");
+		}
+	});
+
 	/* Admin Tools */
     $("#admin-tools").delegate("form input.button:not(\"#import-records, #import, #db-backup, #bulk_apply, .double-click\"), #module_install, #module_upgrade, #update_core",
     "click tap",function(e){
