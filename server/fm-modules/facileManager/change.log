@@ -1,6 +1,7 @@
 6.0.? (2026-??-??)
 ==================
 * Server - [improvement] Updated the menu padding.
+* Server - [bug] Fixed disabled item tooltip display.
 
 6.0.8 (2026-09-06)
 ==================
