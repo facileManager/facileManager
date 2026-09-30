@@ -995,6 +995,20 @@ h4 {
 	border: 1px solid var(--table-rows-grabbing-border);
 }
 
+#table_edits tr {
+	transition: background-color 1s ease;
+}
+#table_edits tr.success-flash {
+	background-color: light-dark(#C8E6C9, #638b64);
+}
+#table_edits tr.delete-flash {
+	background-color: #D98085;
+}
+
+td.nowrap {
+    white-space: nowrap;
+}
+
 .modules tr td {
 	vertical-align: top;
 	padding-right: 1em;
@@ -1436,10 +1450,12 @@ a.delete:hover {
 a.delete:hover i {
 	color: #fff;
 }
+.column-actions a.preview i,
 .column-actions i.preview {
 	color: var(--icon-link);
 	cursor: pointer;
 }
+.column-actions a.toggle i,
 .column-actions i.toggle {
 	color: var(--info-icon);
 }

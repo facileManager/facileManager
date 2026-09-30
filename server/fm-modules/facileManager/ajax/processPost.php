@@ -280,7 +280,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 			if (isset($id)) {
 				$delete_status = $fm_users->delete(sanitize($id), substr($_POST['item_sub_type'], 0, -1));
 				if ($delete_status !== true) {
-					echo $delete_status;
+					exit($delete_status);
 				} else {
 					exit('Success');
 				}
@@ -310,6 +310,16 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 				}
 			}
 			exit(_('Error: Malformed request.'));
+		case 'api-key-renew':
+			if (isset($id)) {
+				$renew_status = $fm_users->renew_api_key(sanitize($id));
+				if ($renew_status !== true) {
+					exit($renew_status);
+				} else {
+					exit('Success');
+				}
+			}
+			break;
 		case 'bulk':
 			if (array_key_exists('bulk_action', $_POST) && in_array($_POST['bulk_action'], ['enable', 'disable', 'delete'])) {
 				$type = isset($_POST['item_sub_type']) ? $_POST['item_sub_type'] : 'users';

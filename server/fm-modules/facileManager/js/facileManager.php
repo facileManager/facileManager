@@ -549,6 +549,58 @@ if (!isset($__FM_CONFIG)) {
 		return false;
     });
 
+	/* API Key Renewals */
+    $("#table_edits").delegate("a.api-key-renew", "click tap", function(e) {
+        var $this 		= $(this);
+        var $row_id		= $this.parent().parent();
+        item_id			= $row_id.attr("id");
+        item_name		= $row_id.attr("name");
+        item_type		= $("#table_edits").attr("name");
+
+		var form_data = {
+			item_id: item_id,
+			item_type: item_type,
+			action: "api-key-renew",
+			is_ajax: 1
+		};
+
+		if (confirm("' . _('Are you sure you want to renew this item?') . ' ("+ item_name +")")) {
+			// Start spinning
+			$this.find("i.fa").addClass("fa-spin");
+
+			$.ajax({
+				type: "POST",
+				url: "fm-modules/facileManager/ajax/processPost.php",
+				data: form_data,
+				success: function(response)
+				{
+					if (response.indexOf("force_logout") >= 0 || response.indexOf("login_form") >= 0) {
+						doLogout();
+						return false;
+					} else if (response == "' . _('Success') . '") {
+						// Just a visual confirmation to the user
+						$row_id.removeClass("attention");
+						$row_id.find("a.key-expired").fadeOut("slow");
+						$row_id.addClass("success-flash");
+						$this.fadeOut("slow");
+						window.setTimeout(function() {
+							$row_id.removeClass("success-flash");
+						}, 1000);
+					} else {
+						returnOutput(response);
+					}
+
+					// Stop spinning
+					setTimeout(function() {
+						$this.find("i.fa").removeClass("fa-spin");
+					}, 2000);
+				}
+			});
+		}
+		
+		return false;
+    });
+
 	/* Change the server update method */
 	$("#manage_item_contents").delegate("#server_update_method", "change", function(e) {
 		if ($(this).val() == "cron") {

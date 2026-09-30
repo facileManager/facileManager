@@ -686,16 +686,16 @@ class fm_users {
 			<td>" . nl2br($row->group_comment) . "</td>";
 			$name = $row->group_name;
 		} elseif ($type == 'keys') {
-			$edit_status = $id = $user_column = '';
+			$edit_status = [];
+			$id = $user_column = '';
 			if ($current_user_can_manage_users || $row->user_id == $_SESSION['user']['id']) {
 				$id = $row->key_id;
-				$edit_status .= '<a class="edit_form_link" name="' . $type . '">' . $__FM_CONFIG['icons']['edit'] . '</a>';
-				$edit_status .= '<a class="status_form_link" rel="';
-				$edit_status .= ($row->key_status == 'active') ? 'disabled' : 'active';
-				$edit_status .= '">';
-				$edit_status .= ($row->key_status == 'active') ? $__FM_CONFIG['icons']['disable'] : $__FM_CONFIG['icons']['enable'];
-				$edit_status .= '</a>';
-				$edit_status .= '<a name="' . $type . '" class="delete">' . $__FM_CONFIG['icons']['delete'] . '</a>';
+				$edit_status[] = '<a class="edit_form_link" name="' . $type . '">' . $__FM_CONFIG['icons']['edit'] . '</a>';
+				$edit_status[] = sprintf('<a class="status_form_link" rel="%s">%s</a>',
+					($row->key_status == 'active') ? 'disabled' : 'active',
+					($row->key_status == 'active') ? $__FM_CONFIG['icons']['disable'] : $__FM_CONFIG['icons']['enable']
+				);
+				$edit_status[9] = '<a name="' . $type . '" class="delete">' . $__FM_CONFIG['icons']['delete'] . '</a>';
 				$checkbox = '<input type="checkbox" name="bulk_list[]" value="' . $row->key_id .'" />';
 			}
 
@@ -710,27 +710,35 @@ class fm_users {
 					'+ ' . $row->key_lifetime,
 					(int) $row->key_not_valid_before
 				);
-				if ($key_expires <= $now) {
-					$classes[] = 'attention';
-					$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-question-circle" aria-hidden="true"></i></a>', __('This key has expired.'));
-				}
 				list($date_format, $time_format) = getDateTimeFormat(true);
 
 				$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-clock-o" aria-hidden="true"></i></a>', sprintf(_('API key expires: %s'), date($date_format . ' ' . $time_format . ' e', $key_expires)));
+				if ($key_expires <= $now) {
+					if ($row->user_id == $_SESSION['user']['id']) {
+						$edit_status[8] = '<a class="api-key-renew preview">' . $__FM_CONFIG['icons']['renew'] . '</a>';
+					}
+
+					$classes[] = 'attention';
+					$icons[] = sprintf('<a class="key-expired tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-question-circle" aria-hidden="true"></i></a>', __('This key has expired.'));
+				}
 			}
 
 			$icons = implode(' ', $icons);
 			$column = "
 			<td>$checkbox</td>
-			<td></td>
+			<td class=\"nowrap\">$icons</td>
 			$user_column
-			<td>{$row->key_name}{$icons}</td>
+			<td>{$row->key_name}</td>
 			<td>{$row->key_token}</td>
 			<td>{$row->key_comment}</td>";
 			$name = $row->key_token;
 		}
 
 		$class = 'class="' . implode(' ', $classes) . '"';
+		if (is_array($edit_status)) {
+			ksort($edit_status);
+			$edit_status = implode("\n", $edit_status);
+		}
 		
 		echo <<<HTML
 		<tr id="$id" name="$name" $class>
@@ -1575,6 +1583,39 @@ PERM;
 		}
 
 		return _('Success');
+	}
+
+
+	/**
+	 * Renews the selected user's API key lifetime
+	 *
+	 * @since 6.1.0
+	 * @package facileManager
+	 * 
+	 * @param integer $key_id User API key_id
+	 * @return string|boolean
+	 */
+	function renew_api_key($key_id) {
+		global $fmdb, $fm_name;
+
+		// Only the API key owner may renew the key
+		$user_id = getNameFromID($key_id, 'fm_keys', 'key_', 'key_id', 'user_id');
+		
+		if (!$key_id || !$user_id || $user_id != $_SESSION['user']['id']) {
+			return _('You do not have permission to make these changes.');
+		}
+
+		// Set the key_not_valid_before time to now
+		$fmdb->query("UPDATE fm_keys SET `key_not_valid_before` = UNIX_TIMESTAMP() WHERE `key_id`='$key_id'");
+		
+		if ($fmdb->sql_errors) {
+			return formatError(_('Could not renew the key lifetime because a database error occurred.'), 'sql');
+		}
+
+		$key_token = getNameFromID($key_id, 'fm_keys', 'key_', 'key_id', 'key_token');
+		addLogEntry(sprintf(_("Renewed lifetime for API key '%s'."), $key_token), $fm_name);
+
+		return true;
 	}
 }
 
