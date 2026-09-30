@@ -2,6 +2,7 @@
 ==================
 * Server - [improvement] Added support for API key lifetime with conditional renewals.
 * Server - [improvement] Added bulk actions to users, groups, and API keys.
+* Server - [bug] Fixed visibility of API and 2FA settings when authentication is disabled.
 
 6.0.9 (2026-09-23)
 ==================

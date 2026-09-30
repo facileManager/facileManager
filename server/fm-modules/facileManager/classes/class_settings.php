@@ -587,6 +587,50 @@ class fm_settings {
 								<input name="login_message_accept" id="login_message_accept" type="checkbox" value="1" ' . $login_message_accept_checked . ' /><label for="login_message_accept">' . _('Require Users to Acknowledge Login Message') . '</label>
 							</div>
 						</div>
+						<div id="setting-row">
+							<div class="description">
+								<label for="api_token_support">' . _('Enable API Token Support') . '</label>
+								<p>' . _('Allow users to authenticate via API tokens (https must be enforced).') . '</p>
+							</div>
+							<div class="choices">
+								<input name="api_token_support" id="api_token_support" type="checkbox" value="1" ' . $api_token_support_checked . ' /><label for="api_token_support">' . _('Enable API') . '</label>
+							</div>
+						</div>
+						<div id="api_token_options" ' . $api_token_option_style . '>
+							<div id="setting-row">
+								<div class="description">
+									<label for="api_token_renewals">' . _('Allow API Token Renewals') . '</label>
+									<p>' . _('Allow users to renew their expired API tokens.') . '</p>
+								</div>
+								<div class="choices">
+									<input name="api_token_renewals" id="api_token_renewals" type="checkbox" value="1" ' . $api_token_renewals_checked . ' /><label for="api_token_renewals">' . _('Allow token renewals') . '</label>
+								</div>
+							</div>
+						</div>
+						<div id="setting-row">
+							<div class="description">
+								<label for="require_2fa">' . _('Require Two-Factor Authentication') . '</label>
+								<p>' . _('All users will be e-mailed a One Time Passcode that must be used during authentication (mailing must be enabled). Users may opt for alternative 2FA methods if available.') . '</p>
+							</div>
+							<div class="choices">
+								<input name="require_2fa" id="require_2fa" type="checkbox" value="1" ' . $require_2fa_checked . ' /><label for="require_2fa">' . _('Require 2FA') . '</label>
+							</div>
+						</div>
+						<div id="setting-row">
+							<div class="description">
+								<label for="otp_expiry_list_d">' . _('One-Time Passcode Expiry') . '</label>
+								<p>' . _('Defines how long the e-mailed One-Time Passcode is valid for.') . '</p>
+							</div>
+							<div class="choices">
+								<table>
+								<thead><th>' . _('Hours') . '</th><th>' . _('Minutes') . '</th></thead>
+								<tr>
+									<td>' . $otp_expiry_list['hours'] . '</td>
+									<td>' . $otp_expiry_list['minutes'] . '</td>
+								</tr>
+								</table>
+							</div>
+						</div>
 					</div>
 					<div id="setting-row">
 						<div class="description">
@@ -595,50 +639,6 @@ class fm_settings {
 						</div>
 						<div class="choices">
 							<input name="client_auto_register" id="client_auto_register" type="checkbox" value="1" ' . $client_auto_register_checked . ' /><label for="client_auto_register">' . _('Allow Automatic Client Registration') . '</label>
-						</div>
-					</div>
-					<div id="setting-row">
-						<div class="description">
-							<label for="api_token_support">' . _('Enable API Token Support') . '</label>
-							<p>' . _('Allow users to authenticate via API tokens (https must be enforced).') . '</p>
-						</div>
-						<div class="choices">
-							<input name="api_token_support" id="api_token_support" type="checkbox" value="1" ' . $api_token_support_checked . ' /><label for="api_token_support">' . _('Enable API') . '</label>
-						</div>
-					</div>
-					<div id="api_token_options" ' . $api_token_option_style . '>
-						<div id="setting-row">
-							<div class="description">
-								<label for="api_token_renewals">' . _('Allow API Token Renewals') . '</label>
-								<p>' . _('Allow users to renew their expired API tokens.') . '</p>
-							</div>
-							<div class="choices">
-								<input name="api_token_renewals" id="api_token_renewals" type="checkbox" value="1" ' . $api_token_renewals_checked . ' /><label for="api_token_renewals">' . _('Allow token renewals') . '</label>
-							</div>
-						</div>
-					</div>
-					<div id="setting-row">
-						<div class="description">
-							<label for="require_2fa">' . _('Require Two-Factor Authentication') . '</label>
-							<p>' . _('All users will be e-mailed a One Time Passcode that must be used during authentication (mailing must be enabled). Users may opt for alternative 2FA methods if available.') . '</p>
-						</div>
-						<div class="choices">
-							<input name="require_2fa" id="require_2fa" type="checkbox" value="1" ' . $require_2fa_checked . ' /><label for="require_2fa">' . _('Require 2FA') . '</label>
-						</div>
-					</div>
-					<div id="setting-row">
-						<div class="description">
-							<label for="otp_expiry_list_d">' . _('One-Time Passcode Expiry') . '</label>
-							<p>' . _('Defines how long the e-mailed One-Time Passcode is valid for.') . '</p>
-						</div>
-						<div class="choices">
-							<table>
-							<thead><th>' . _('Hours') . '</th><th>' . _('Minutes') . '</th></thead>
-							<tr>
-								<td>' . $otp_expiry_list['hours'] . '</td>
-								<td>' . $otp_expiry_list['minutes'] . '</td>
-							</tr>
-							</table>
 						</div>
 					</div>
 				</div>
