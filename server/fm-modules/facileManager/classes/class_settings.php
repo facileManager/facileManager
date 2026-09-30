@@ -301,6 +301,8 @@ class fm_settings {
 		/** API Section */
 		$api_token_support_checked = (getOption('api_token_support')) ? 'checked' : null;
 		$enforce_ssl_checked .= ($api_token_support_checked) ? ' disabled class="disabled"' : null;
+		$api_token_option_style = ($api_token_support_checked) ? 'style="display: block;"' : null;
+		$api_token_renewals_checked = (getOption('api_token_renewals')) ? 'checked' : null;
 
 		/** Mailing Section */
 		$mail_enable = getOption('mail_enable');
@@ -602,6 +604,17 @@ class fm_settings {
 						</div>
 						<div class="choices">
 							<input name="api_token_support" id="api_token_support" type="checkbox" value="1" ' . $api_token_support_checked . ' /><label for="api_token_support">' . _('Enable API') . '</label>
+						</div>
+					</div>
+					<div id="api_token_options" ' . $api_token_option_style . '>
+						<div id="setting-row">
+							<div class="description">
+								<label for="api_token_renewals">' . _('Allow API Token Renewals') . '</label>
+								<p>' . _('Allow users to renew their expired API tokens.') . '</p>
+							</div>
+							<div class="choices">
+								<input name="api_token_renewals" id="api_token_renewals" type="checkbox" value="1" ' . $api_token_renewals_checked . ' /><label for="api_token_renewals">' . _('Allow token renewals') . '</label>
+							</div>
 						</div>
 					</div>
 					<div id="setting-row">

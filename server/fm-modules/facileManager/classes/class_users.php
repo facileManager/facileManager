@@ -714,7 +714,7 @@ class fm_users {
 
 				$icons[] = sprintf('<a class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-clock-o" aria-hidden="true"></i></a>', sprintf(_('API key expires: %s'), date($date_format . ' ' . $time_format . ' e', $key_expires)));
 				if ($key_expires <= $now) {
-					if ($row->user_id == $_SESSION['user']['id']) {
+					if (getOption('api_token_renewals') && $row->user_id == $_SESSION['user']['id']) {
 						$edit_status[8] = '<a class="api-key-renew preview">' . $__FM_CONFIG['icons']['renew'] . '</a>';
 					}
 
@@ -1601,7 +1601,7 @@ PERM;
 		// Only the API key owner may renew the key
 		$user_id = getNameFromID($key_id, 'fm_keys', 'key_', 'key_id', 'user_id');
 		
-		if (!$key_id || !$user_id || $user_id != $_SESSION['user']['id']) {
+		if (!$key_id || !$user_id || $user_id != $_SESSION['user']['id'] || !getOption('api_token_renewals')) {
 			return _('You do not have permission to make these changes.');
 		}
 

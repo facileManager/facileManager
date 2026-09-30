@@ -1490,6 +1490,7 @@ if (!isset($__FM_CONFIG)) {
 			$("#enforce_ssl").removeClass("disabled");
 			$("#enforce_ssl_label").removeClass("disabled");
 		}
+		$("#api_token_options").slideToggle("slow");
 	});
 	
 	$("#mail_enable").click(function() {

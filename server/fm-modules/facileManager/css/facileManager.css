@@ -1798,7 +1798,7 @@ i.popout {
 
 #fm_mailing_options, #fm_proxy_options,
 #mail_smtp_auth_options, #auth_ldap_options, #ldap_group_require_options,
-#auth_fm_options, #software_update_options,
+#auth_fm_options, #software_update_options, #api_token_options,
 .hidden {
 	display: none;
 }
