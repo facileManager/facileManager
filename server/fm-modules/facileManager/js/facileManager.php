@@ -139,10 +139,10 @@ if (!isset($__FM_CONFIG)) {
 						return false;
 					}
 					if (response == 0 || ! $.isNumeric(response)) {
-						$(".process_all_updates").parent().fadeOut(400);
+						$(".process_all_updates").fadeOut(400);
 					} else {
 						$("#tophead span.update_count").html(response);
-						$(".process_all_updates").parent().fadeIn(400);
+						$(".process_all_updates").fadeIn(400);
 					}
 					window.setTimeout(displayHideProcessAll, 45000);
 				},
@@ -962,6 +962,35 @@ if (!isset($__FM_CONFIG)) {
 		$("html").removeClass("Light Dark System");
 		$("html").addClass($(this).val());
 		$(this).setThemeMode();
+	});
+
+	/* Super-Admin privilege checkbox */
+	var resettingPermissionSelects = false;
+	$("#manage_item_contents").delegate(".user_permissions #fm_perm_do_everything", "click", function() {
+		var $container = $(this).closest(".user_permissions").parent();
+
+		if (this.checked) {
+			$container.find(":checkbox").not(this).prop("checked", true);
+
+			resettingPermissionSelects = true;
+			$container.find("select").val("0").trigger("change");
+			resettingPermissionSelects = false;
+		}
+	});
+
+	$("#manage_item_contents").delegate(".user_permissions select", "change", function() {
+		if (!resettingPermissionSelects) {
+			$(this).closest(".user_permissions")
+				.parent()
+				.find("#fm_perm_do_everything")
+				.prop("checked", false);
+		}
+	});
+	$("#manage_item_contents").delegate(".user_permissions :checkbox:not(#fm_perm_do_everything)", "click", function() {
+			$(this).closest(".user_permissions")
+				.parent()
+				.find("#fm_perm_do_everything")
+				.prop("checked", false);
 	});
 
 	/* Account 2FA changes */
