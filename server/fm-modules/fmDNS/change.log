@@ -1,6 +1,7 @@
 7.4.8 (2026-??-??)
 ==================
 * Server - [bug] Fixed PHP deprecation warning when editing forward type zones based on a template.
+* Server - [bug] Fixed database upgrade SQL statement introduced in v6.0.1. (Issue #765)
 
 7.4.7 (2026-09-23)
 ==================

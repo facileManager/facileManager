@@ -32,7 +32,7 @@ function upgradefmDNSSchema($running_version) {
 	}
 	
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '7.4.7', '<') ? upgradefmDNS_747($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '7.4.8', '<') ? upgradefmDNS_748($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -2580,7 +2580,7 @@ VALUES
 INSERTSQL;
 	
 		$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_multiple_values` = 'yes' WHERE `def_option` = 'dnssec-must-be-secure'";
-		$queries[] = "DELETE FROM `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` WHERE `def_option` = 'request-expire' AND `def_clause_support`='O";
+		$queries[] = "DELETE FROM `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` WHERE `def_option` = 'request-expire' AND `def_clause_support`='O'";
 		$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_multiple_values` = 'yes' WHERE `def_option` = 'dlz'";
 		$queries[] = "UPDATE `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` SET `def_clause_support` = 'OV' WHERE `def_option` IN ('allow-new-zones', 'fetch-quota-params', 
 			'fetches-per-server', 'fetches-per-zone', 'lmdb-mapsize', 'max-recursion-depth', 'max-recursion-queries', 'max-stale-ttl', 'message-compression', 'minimal-any', 
@@ -3070,3 +3070,25 @@ function upgradefmDNS_747($__FM_CONFIG, $running_version) {
 }
 
 
+/** 7.4.8 */
+function upgradefmDNS_748($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '7.4.7', '<') ? upgradefmDNS_747($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	/** Redo queries from upgradefmDNS_720b1() that were incorrect */
+	$queries[] = "DELETE FROM `fm_{$__FM_CONFIG['fmDNS']['prefix']}functions` WHERE `def_option` = 'request-expire' AND `def_clause_support`='O'";
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	setOption('version', '7.4.8', 'auto', false, 0, 'fmDNS');
+	
+	return true;
+}
