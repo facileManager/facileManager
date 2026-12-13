@@ -100,7 +100,7 @@ function installFMModule($module_name, $proto, $compress, $data, $server_locatio
 		}
 		
 		installPackage(array('hostapd', 'iw'));
-		if (isDebianSystem($data['server_os_distro'])) {
+		if (isDebianBased($data['server_os_distro'])) {
 			shell_exec('update-rc.d hostapd enable');
 		}
 		return installFMModule($module_name, $proto, $compress, $data, $server_location, $url);
@@ -956,7 +956,7 @@ function apBlockClient($bad_macs, $ebtables = false) {
  */
 function moduleInstallApp($url, $data) {
 	$packages = array('hostapd', 'iw');
-	$services[] = (isDebianSystem($data['server_os_distro'])) ? 'hostapd' : '';
+	$services[] = (isDebianBased($data['server_os_distro'])) ? 'hostapd' : '';
 	
 	installApp($packages, $services);
 

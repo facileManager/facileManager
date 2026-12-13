@@ -584,7 +584,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			
 			
 			/** Debian-based requires named.conf.options */
-			if (isDebianSystem($server_os_distro)) {
+			if (isDebianBased($server_os_distro)) {
 				$data->files[dirname($server_config_file) . '/named.conf.options'] = array('contents' => $config, 'mode' => 0444, 'chown' => 'root');
 				$config = $zones . "include \"" . dirname($server_config_file) . "/named.conf.options\";\n\n";
 				$data->files[$server_config_file] = array('contents' => $config, 'mode' => 0444, 'chown' => 'root');
@@ -758,7 +758,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			}
 
 			/** Debian-based requires named.conf.local */
-			if (isDebianSystem($server_os_distro)) {
+			if (isDebianBased($server_os_distro)) {
 				$data->files[dirname($server_config_file) . '/named.conf.local'] = array('contents' => $config, 'mode' => 0444, 'chown' => 'root');
 				$config = $data->files[$server_config_file]['contents'] . "include \"" . dirname($server_config_file) . "/named.conf.local\";\n\n";
 			}

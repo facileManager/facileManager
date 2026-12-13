@@ -437,7 +437,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		$fm_temp_directory = '/' . ltrim(getOption('fm_temp_directory'), '/');
 		$tmp_dir = rtrim($fm_temp_directory, '/') . '/' . $_SESSION['module'] . '_' . date("YmdHis") . '/';
 		system('rm -rf ' . $tmp_dir);
-		$debian_system = isDebianSystem($files_array['server_os_distro']);
+		$debian_system = isDebianBased($files_array['server_os_distro']);
 		
 		/** Create temporary directory structure */
 		foreach ($files_array['files'] as $file => $file_properties) {

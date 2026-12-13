@@ -1,3 +1,7 @@
+6.0.11 (2026-??-??)
+===================
+* Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
+
 6.0.10 (2026-10-04)
 ===================
 * Server - [security] Fixed scenarios where users with 'User Management' privileges could elevate their own privileges.

@@ -421,8 +421,8 @@ function deleteLease($leasefile, $remove_lease) {
  * @return array
  */
 function moduleInstallApp($url, $data) {
-	$packages[] = (isDebianSystem($data['server_os_distro'])) ? 'isc-dhcp-server' : 'dhcp';
-	$services[] = (isDebianSystem($data['server_os_distro'])) ? 'isc-dhcp-server' : '';
+	$packages[] = (isDebianBased($data['server_os_distro'])) ? 'isc-dhcp-server' : 'dhcp';
+	$services[] = (isDebianBased($data['server_os_distro'])) ? 'isc-dhcp-server' : '';
 	
 	installApp($packages, $services);
 
