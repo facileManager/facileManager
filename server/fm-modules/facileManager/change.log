@@ -1,3 +1,7 @@
+6.0.11 (2026-??-??)
+===================
+* Server - [security] Fixed scenarios where unprivileged users could change profile fields that they should not have access to. (CVE 2026-XXXX)
+
 6.0.10 (2026-10-04)
 ===================
 * Server - [security] Fixed scenarios where users with 'User Management' privileges could elevate their own privileges.
