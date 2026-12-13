@@ -60,10 +60,9 @@ class fm_accounts {
 	function verifyAccount($AUTHKEY) {
 		global $fmdb;
 		
-		if (!isset($AUTHKEY)) return _('Account is not found.') . "\n";
+		if (!isset($AUTHKEY) || !preg_match('/^[a-zA-Z0-9]+$/', $AUTHKEY)) return _('Account is not found.') . "\n";
 
-		$query = "SELECT * FROM fm_accounts WHERE account_key='" . sanitize($AUTHKEY) . "'";
-		$result = $fmdb->get_results($query);
+		$fmdb->get_results("SELECT * FROM fm_accounts WHERE account_key='$AUTHKEY'");
 		if (!$fmdb->num_rows) return _('Account is not found.') . "\n";
 		
 		$acct_results = $fmdb->last_result;

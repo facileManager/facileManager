@@ -2,6 +2,7 @@
 ===================
 * Server - [security] Fixed scenarios where unprivileged users could change profile fields that they should not have access to. (CVE 2026-XXXX)
 * Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
+* Server - [security] Fixed scenarios where unauthenticated SQL injection and auth bypass were possible. (CVE 2026-XXXX)
 
 6.0.10 (2026-10-04)
 ===================
