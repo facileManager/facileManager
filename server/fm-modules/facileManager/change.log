@@ -1,5 +1,6 @@
 6.0.11 (2026-??-??)
 ===================
+* Server - [bug] Software checks no longer rely on http->https redirection for the initial request.
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 6.0.10 (2026-10-04)

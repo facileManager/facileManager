@@ -149,7 +149,7 @@ function isUpgradeAvailable() {
  * @package facileManager
  */
 function isNewVersionAvailable($package, $version, $interval = 'schedule') {
-	$fm_site_url = 'http://www.facilemanager.com/check/';
+	$fm_site_url = 'https://www.facilemanager.com/check/';
 	
 	$data['package'] = $package;
 	$data['version'] = $version;
