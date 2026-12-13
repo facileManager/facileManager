@@ -84,7 +84,7 @@ if ($map == 'groups') {
 
 	/** Process domain_view filtering */
 	if (isset($_GET['domain_view']) && !in_array(0, $_GET['domain_view'])) {
-		foreach (array_merge(array(0), (array) $_GET['domain_view']) as $view_id) {
+		foreach (array_merge(array(0), (array) array_map('intval', $_GET['domain_view'])) as $view_id) {
 			$view_id = sanitize($view_id);
 			(string) $domain_view_sql .= " (domain_view='$view_id' OR domain_view LIKE '$view_id;%' OR domain_view LIKE '%;$view_id;%' OR domain_view LIKE '%;$view_id') OR";
 		}

@@ -1,3 +1,7 @@
+3.4.2 (2026-??-??)
+==================
+* Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
+
 3.4.1 (2025-09-06)
 ==================
 * Server - [bug] Fixed installer and upgrader.

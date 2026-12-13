@@ -44,7 +44,7 @@ class fm_accounts {
 		
 		/** Check serial number */
 		if (isset($SERIALNO)) {
-			basicGet('fm_' . $__FM_CONFIG[$module_name]['prefix'] . 'servers', sanitize($SERIALNO), 'server_', 'server_serial_no', "AND server_installed='yes'", getAccountID($AUTHKEY));
+			basicGet('fm_' . $__FM_CONFIG[$module_name]['prefix'] . 'servers', intval($SERIALNO), 'server_', 'server_serial_no', "AND server_installed='yes'", getAccountID($AUTHKEY));
 			if (!$fmdb->num_rows) return _('Server is not found.') . "\n";
 		}
 		

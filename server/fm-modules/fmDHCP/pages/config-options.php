@@ -28,11 +28,11 @@ $option_type = (isset($_GET['type'])) ? sanitize(ucfirst($_GET['type'])) : 'Glob
 //$display_option_type = $__FM_CONFIG['options']['avail_types'][strtolower($option_type)];
 $display_option_type = $option_type;
 $display_option_type_sql = strtolower($option_type);
-$server_serial_no = (isset($_REQUEST['server_serial_no'])) ? sanitize($_REQUEST['server_serial_no']) : 0;
+$server_serial_no = (isset($_REQUEST['server_serial_no'])) ? intval($_REQUEST['server_serial_no']) : 0;
 
 /* Configure options for an item */
 if (array_key_exists('item_id', $_GET)) {
-	$item_id = (isset($_GET['item_id'])) ? sanitize($_GET['item_id']) : 0;
+	$item_id = (isset($_GET['item_id'])) ? intval($_GET['item_id']) : 0;
 	if (!$item_id) {
 		header('Location: ' . $GLOBALS['basename']);
 		exit;

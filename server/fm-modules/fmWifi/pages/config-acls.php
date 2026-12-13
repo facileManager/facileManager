@@ -60,8 +60,8 @@ HTML;
 	
 /** Process domain_view filtering */
 if (isset($_GET['wlan_ids']) && !in_array(0, $_GET['wlan_ids'])) {
-	foreach (array_merge(array(0), (array) $_GET['wlan_ids']) as $view_id) {
-		(string) $domain_view_sql .= " (wlan_ids='$view_id' OR wlan_ids LIKE '$view_id;%' OR wlan_ids LIKE '%;$view_id;%' OR wlan_ids LIKE '%;$view_id') OR";
+	foreach (array_merge(array(0), (array) array_map('intval', $_GET['wlan_ids'])) as $wlan_id) {
+		(string) $domain_view_sql .= " (wlan_ids='$wlan_id' OR wlan_ids LIKE '$wlan_id;%' OR wlan_ids LIKE '%;$wlan_id;%' OR wlan_ids LIKE '%;$wlan_id') OR";
 	}
 	if ($domain_view_sql) {
 		$domain_view_sql = ' AND (' . rtrim($domain_view_sql, ' OR') . ')';

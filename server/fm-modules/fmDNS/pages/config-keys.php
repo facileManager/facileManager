@@ -45,7 +45,7 @@ if (isset($_SESSION[$_SESSION['module']][$GLOBALS['path_parts']['filename']][$ty
 
 /** Process domain_id filtering */
 if (isset($_GET['domain_id']) && !in_array(0, $_GET['domain_id'])) {
-	$filter_sql = ' AND domain_id IN (' . sanitize(implode(',', $_GET['domain_id'])) . ')';
+	$filter_sql = ' AND domain_id IN (' . sanitize(implode(',', array_map('intval', $_GET['domain_id']))) . ')';
 }
 
 $result = basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'keys', array($sort_field, 'key_name'), 'key_', "AND key_type='$type'" . (string) $filter_sql, null, false, $sort_direction);

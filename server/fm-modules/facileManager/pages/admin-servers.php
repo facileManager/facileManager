@@ -124,7 +124,11 @@ if (arrayKeysExist(array('genserial', 'addserial', 'install', 'upgrade', 'ssh'),
 			}
 			
 			if (array_key_exists('ssh', $_GET)) {
-				$data = getOption('ssh_' . sanitize($_GET['ssh']), getAccountID($_SERVER['HTTP_AUTHKEY']));
+				if (in_array($_GET['ssh'], ['user', 'key_pub'])) {
+					$data = getOption('ssh_' . sanitize($_GET['ssh']), getAccountID($_SERVER['HTTP_AUTHKEY']));
+				} else {
+					$data = _("failed\n\nInstallation aborted. Incorrect key type.") . "\n";
+				}
 			}
 		} else {
 			$data = sprintf(_("failed\n\nInstallation aborted. %s is not an active module."), $_POST['module_name']) . "\n";
