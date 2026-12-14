@@ -192,6 +192,13 @@ $__FM_CONFIG['fmDNS']['default']['options'] = @array(
 				'type' => 'text',
 				'function' => 'resetURLServerConfigStatus')
 			);
+$__FM_CONFIG['user']['prefs']['fmDNS'] = [
+		'wrap_record_values' => [
+				'description' => [__('Wrap Record Values'), __('Display record values on multiple lines in the UI.')],
+				'default_value' => 'yes',
+				'type' => 'checkbox'
+			]
+		];
 
 /** Array sorts */
 sort($__FM_CONFIG['logging']['categories']);
