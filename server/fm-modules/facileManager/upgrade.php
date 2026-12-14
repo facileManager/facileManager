@@ -1203,3 +1203,31 @@ function fmUpgrade_600($database) {
 	
 	return $success;
 }
+
+
+/** fM v6.1.0 **/
+function fmUpgrade_610($database) {
+	global $fmdb;
+	
+	/** Prereq */
+	$success = ($GLOBALS['running_db_version'] < 62) ? fmUpgrade_600($database) : true;
+	
+	$queries = [];
+	if ($success) {
+		if (!columnExists('fm_options', 'user_id')) {
+			$queries[] = "ALTER TABLE `fm_options` ADD `user_id` INT NOT NULL DEFAULT '0' AFTER `account_id`";
+		}
+
+		/** Create table schema */
+		if (count($queries) && $queries[0]) {
+			foreach ($queries as $schema) {
+				$fmdb->query($schema);
+				if (!$fmdb->result || $fmdb->sql_errors) return false;
+			}
+		}
+	}
+
+	upgradeConfig('fm_db_version', 63, false);
+	
+	return $success;
+}

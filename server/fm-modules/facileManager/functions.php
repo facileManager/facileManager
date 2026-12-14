@@ -1217,13 +1217,14 @@ function getAvailableModules() {
  * @since 1.0
  * @package facileManager
  */
-function getOption($option = null, $account_id = 0, $module_name = null) {
+function getOption($option = null, $account_id = 0, $module_name = null, $user_id = 0) {
 	global $fmdb;
 	if (!$fmdb) return false;
 	
 	$module_sql = ($module_name) ? "AND module_name='$module_name'" : null;
+	$user_sql = ($user_id) ? "AND user_id=$user_id" : null;
 
-	$query = "SELECT * FROM fm_options WHERE option_name='$option' AND account_id=$account_id $module_sql LIMIT 1";
+	$query = "SELECT * FROM fm_options WHERE option_name='$option' AND account_id=$account_id $module_sql $user_sql LIMIT 1";
 	$results = $fmdb->get_results($query);
 	
 	if ($fmdb->num_rows && !$fmdb->sql_errors) {
@@ -1244,18 +1245,19 @@ function getOption($option = null, $account_id = 0, $module_name = null) {
  * @since 1.0
  * @package facileManager
  */
-function setOption($option = null, $value = null, $insert_update = 'auto', $auto_serialize = true, $account_id = 0, $module_name = null) {
+function setOption($option = null, $value = null, $insert_update = 'auto', $auto_serialize = true, $account_id = 0, $module_name = null, $user_id = 0) {
 	global $fmdb;
-	
+
 	if ($auto_serialize) {
 		$value = isSerialized($value) ? $value : serialize($value);
 	};
 	$option = sanitize($option);
 	
 	$module_sql = ($module_name) ? "AND module_name='$module_name'" : null;
+	$user_sql = ($user_id) ? "AND user_id=$user_id" : null;
 	
 	if ($insert_update == 'auto') {
-		$query = "SELECT * FROM fm_options WHERE option_name='$option' AND account_id=$account_id $module_sql";
+		$query = "SELECT * FROM fm_options WHERE option_name='$option' AND account_id=$account_id $module_sql $user_sql";
 		$fmdb->query($query);
 		$insert_update = ($fmdb->num_rows) ? 'update' : 'insert';
 	}
@@ -1267,9 +1269,13 @@ function setOption($option = null, $value = null, $insert_update = 'auto', $auto
 			$keys[] = 'module_name';
 			$values[] = $module_name;
 		}
+		if ($user_id) {
+			$keys[] = 'user_id';
+			$values[] = $user_id;
+		}
 		$query = "INSERT INTO fm_options (" . implode(',', $keys) . ") VALUES ('" . implode("','", $values) . "')";
 	} else {
-		$query = "UPDATE fm_options SET option_value='$value' WHERE option_name='$option' AND account_id=$account_id $module_sql";
+		$query = "UPDATE fm_options SET option_value='$value' WHERE option_name='$option' AND account_id=$account_id $module_sql $user_sql";
 	}
 	
 	return $fmdb->query($query);
@@ -1644,6 +1650,11 @@ function displayPagination($page, $total_pages, $addl_blocks = null, $classes = 
  */
 function buildPaginationCountMenu($server_serial_no = 0, $class = null) {
 	global $fmdb, $__FM_CONFIG;
+
+	if (!in_array($_SESSION['user']['record_count'], $__FM_CONFIG['limit']['records'])) {
+		$__FM_CONFIG['limit']['records'][] = $_SESSION['user']['record_count'];
+		sort($__FM_CONFIG['limit']['records']);
+	}
 	
 	$record_count = buildSelect('rc', 'rc', $__FM_CONFIG['limit']['records'], $_SESSION['user']['record_count'], 1, null, false, 'this.form.submit()');
 	
@@ -1873,12 +1884,16 @@ function verifySimpleVariable($data, $filter_type, $filter_options = array()) {
  *
  * @param array $saved_options Settings pulled from the database
  * @param array $default_options Default settings
+ * @param string $format Format to display the form in (page or modal)
+ * @param string $title Optional title to display above the section
  * @return string
  */
-function buildSettingsForm($saved_options, $default_options) {
+function buildSettingsForm($saved_options, $default_options, $format = 'page', $title = null) {
 	$option_rows = $current_parent = '';
 	
 	foreach ($default_options as $option => $options_array) {
+		$option_row_title = (isset($title)) ? sprintf('<h3>%s</h3>', $title) : null;
+		$option_element_name = ($format == 'modal') ? 'user_prefs[' . $title . '][' . $option . ']' : $option;
 		$option_row_head = null;
 		$option_value = array_key_exists($option, $saved_options) ? $saved_options[$option] : $options_array['default_value'];
 		
@@ -1894,23 +1909,26 @@ function buildSettingsForm($saved_options, $default_options) {
 		
 		switch($options_array['type']) {
 			case 'textarea':
-				$input_field = '<textarea name="' . $option . '" id="' . $option . '" type="' . $options_array['type'] . '">' . $option_value . '</textarea>';
+				$input_field = '<textarea name="' . $option_element_name . '" id="' . $option . '" type="' . $options_array['type'] . '">' . $option_value . '</textarea>';
 				break;
 			case 'checkbox':
 				$checked = $option_value == 'yes' ? 'checked' : null;
-				$input_field = '<input name="' . $option . '" type="hidden" value="no" />';
-				$input_field .= '<label><input name="' . $option . '" id="' . $option . '" type="' . $options_array['type'] . '" value="yes" ' . $checked . ' />' . $options_array['description'][0] . '</label>';
+				$input_field = '<input name="' . $option_element_name . '" type="hidden" value="no" />';
+				$input_field .= '<label><input name="' . $option_element_name . '" id="' . $option . '" type="' . $options_array['type'] . '" value="yes" ' . $checked . ' />' . $options_array['description'][0] . '</label>';
 				if (isset($options_array['show_children_when_value']) && $options_array['show_children_when_value'] == $checked) {
 					$show_children[$option] = 'style="display: block;"';
 				}
 				break;
 			case 'select':
-				$input_field = buildSelect($option, $option, $options_array['options'], $option_value);
+				$input_field = buildSelect($option_element_name, $option, $options_array['options'], $option_value);
 				break;
 			default:
 				$size = (isset($options_array['size'])) ? $options_array['size'] : 40;
 				$addl = (isset($options_array['addl'])) ? $options_array['addl'] : null;
-				$input_field = '<input name="' . $option . '" id="' . $option . '" type="' . $options_array['type'] . '" value="' . $option_value . '" size="' . $size . '" ' . $addl . ' />';
+				if ($options_array['type'] == 'number') {
+					$size .= '" style="width: ' . ($size + 1) . 'em;';
+				}
+				$input_field = '<input name="' . $option_element_name . '" id="' . $option . '" type="' . $options_array['type'] . '" value="' . $option_value . '" size="' . $size . '" ' . $addl . ' />';
 		}
 		if (array_key_exists('parent', $options_array)) {
 			if ($options_array['parent'] === true && $option_rows) {
@@ -1932,6 +1950,7 @@ function buildSettingsForm($saved_options, $default_options) {
 		}
 		$option_rows .= <<<ROW
 			$option_row_head
+			$option_row_title
 			<div id="setting-row">
 				<div class="description">
 					<label for="$option">{$options_array['description'][0]}</label>

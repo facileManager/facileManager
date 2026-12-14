@@ -1,3 +1,7 @@
+6.1.0 (2026-??-??)
+==================
+* Server - [improvement] Added support for user preferences to be set per module.
+
 6.0.10 (2026-10-04)
 ===================
 * Server - [security] Fixed scenarios where users with 'User Management' privileges could elevate their own privileges.
