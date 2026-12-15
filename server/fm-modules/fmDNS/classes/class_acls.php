@@ -201,7 +201,7 @@ class fm_dns_acls {
 		
 		/** Are there any corresponding configs? */
 		if (getConfigAssoc($id, 'acl')) {
-			return formatError(__('This item is still being referenced and could not be deleted.'), 'sql');
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'acls', 'acl_', 'acl_id', 'acl_name');

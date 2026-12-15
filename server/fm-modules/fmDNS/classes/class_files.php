@@ -203,7 +203,7 @@ class fm_dns_files {
 		
 		/** Are there any corresponding configs? */
 		if (getConfigAssoc($id, 'file')) {
-			return formatError(__('This item is still being referenced and could not be deleted.'), 'sql');
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 
 		/** Delete file */

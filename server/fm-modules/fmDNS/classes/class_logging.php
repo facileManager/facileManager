@@ -447,7 +447,7 @@ class fm_module_logging {
 		
 		/** Check if channel is currently associated with category */
 		if ($type == 'channel' && count($this->getAssocCategories($id))) {
-			return sprintf(__('This %s could not be deleted because it is associated with one or more categories.'), $type);
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 		
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', 'cfg_', 'cfg_id', 'cfg_data');

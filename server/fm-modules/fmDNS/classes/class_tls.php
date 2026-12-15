@@ -293,7 +293,7 @@ class fm_module_tls {
 		
 		/** Are there any corresponding configs? */
 		if (getConfigAssoc($id, 'tls')) {
-			return formatError(__('This item is still being referenced and could not be deleted.'), 'sql');
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'config', 'cfg_', 'cfg_id', 'cfg_data');
