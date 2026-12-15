@@ -999,6 +999,20 @@ h4 {
 	border: 1px solid var(--table-rows-grabbing-border);
 }
 
+#table_edits tr {
+	transition: background-color 1s ease;
+}
+#table_edits tr.success-flash {
+	background-color: light-dark(#C8E6C9, #638b64);
+}
+#table_edits tr.delete-flash {
+	background-color: #D98085;
+}
+
+td.nowrap {
+    white-space: nowrap;
+}
+
 .modules tr td {
 	vertical-align: top;
 	padding-right: 1em;
@@ -1160,6 +1174,16 @@ input:not([type="image"]):not([type="checkbox"]):not(.select2-input):not(.button
 .form-table input:not([type="image"]):not([type="checkbox"]):not(.select2-input):not(.button),
 input.text_icon {
 	padding-right: 24px;
+}
+
+.form-table div.choices {
+	width: 0;
+}
+.form-table div.choices th {
+	text-align: unset;
+	padding: unset;
+	padding-top: 7px;
+	font-size: 12px;
 }
 
 i.text_icon {
@@ -1430,10 +1454,12 @@ a.delete:hover {
 a.delete:hover i {
 	color: #fff;
 }
+.column-actions a.preview i,
 .column-actions i.preview {
 	color: var(--icon-link);
 	cursor: pointer;
 }
+.column-actions a.toggle i,
 .column-actions i.toggle {
 	color: var(--info-icon);
 }
@@ -1776,7 +1802,7 @@ i.popout {
 
 #fm_mailing_options, #fm_proxy_options,
 #mail_smtp_auth_options, #auth_ldap_options, #ldap_group_require_options,
-#auth_fm_options, #software_update_options,
+#auth_fm_options, #software_update_options, #api_token_options,
 .hidden {
 	display: none;
 }

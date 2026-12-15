@@ -1203,3 +1203,36 @@ function fmUpgrade_600($database) {
 	
 	return $success;
 }
+
+
+/** fM v6.1.0 **/
+function fmUpgrade_610($database) {
+	global $fmdb;
+	
+	/** Prereq */
+	$success = ($GLOBALS['running_db_version'] < 62) ? fmUpgrade_600($database) : true;
+	
+	$queries = [];
+	if ($success) {
+		if (!columnExists('fm_keys', 'key_not_valid_before')) {
+			$queries[] = "ALTER TABLE `fm_keys` ADD `key_not_valid_before` INT NOT NULL DEFAULT '0' AFTER `key_secret`";
+		}
+		if (!columnExists('fm_keys', 'key_lifetime')) {
+			$queries[] = "ALTER TABLE `fm_keys` ADD `key_lifetime` VARCHAR(100) NULL DEFAULT NULL AFTER `key_not_valid_before`";
+		}
+		// Set key_not_valid_before for existing keys
+		$queries[] = "UPDATE `fm_keys` SET `key_not_valid_before` = UNIX_TIMESTAMP()";
+
+		/** Create table schema */
+		if (count($queries) && $queries[0]) {
+			foreach ($queries as $schema) {
+				$fmdb->query($schema);
+				if (!$fmdb->result || $fmdb->sql_errors) return false;
+			}
+		}
+	}
+
+	upgradeConfig('fm_db_version', 63, false);
+	
+	return $success;
+}

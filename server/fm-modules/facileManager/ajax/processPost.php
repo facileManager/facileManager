@@ -270,7 +270,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 	if (isset($_POST['item_sub_type']) && $_POST['item_sub_type'] == 'keys') {
 		if (!getOption('api_token_support')) returnUnAuth();
 
-		if (!currentUserCan('manage_users') && getNameFromID($id, 'fm_keys', 'key_', 'key_id', 'user_id') != $_SESSION['user']['id']) returnUnAuth();
+		if (!is_array($id) && !currentUserCan('manage_users') && getNameFromID($id, 'fm_keys', 'key_', 'key_id', 'user_id') != $_SESSION['user']['id']) returnUnAuth();
 	}	
 
 	if (!currentUserCan('manage_users') && (!isset($_POST['item_sub_type']) || $_POST['item_sub_type'] != 'keys')) returnUnAuth();
@@ -280,7 +280,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 			if (isset($id)) {
 				$delete_status = $fm_users->delete(sanitize($id), substr($_POST['item_sub_type'], 0, -1));
 				if ($delete_status !== true) {
-					echo $delete_status;
+					exit($delete_status);
 				} else {
 					exit('Success');
 				}
@@ -290,7 +290,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 			if (isset($_POST['item_status'])) {
 				if (!isset($_POST['url_var_type']) || (isset($_POST['url_var_type']) && $_POST['url_var_type'] != 'keys')) {
 					if ((!currentUserCan('do_everything') && userCan($id, 'do_everything')) || $id == getDefaultAdminID()) {
-						exit(_('You do not have permission to modify the status of this user.'));
+						returnUnAuth('message');
 					}
 					if (!updateStatus('fm_users', $id, 'user_', $_POST['item_status'], 'user_id')) {
 						exit(sprintf(_('This user could not be set to %s.') . "\n", $_POST['item_status']));
@@ -310,6 +310,55 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 				}
 			}
 			exit(_('Error: Malformed request.'));
+		case 'api-key-renew':
+			if (isset($id)) {
+				$renew_status = $fm_users->renew_api_key(sanitize($id));
+				if ($renew_status !== true) {
+					exit($renew_status);
+				} else {
+					exit('Success');
+				}
+			}
+			break;
+		case 'bulk':
+			if (array_key_exists('bulk_action', $_POST) && in_array($_POST['bulk_action'], ['enable', 'disable', 'delete'])) {
+				$type = isset($_POST['item_sub_type']) ? $_POST['item_sub_type'] : 'users';
+				$table = $type;
+				$item_type = $_POST['item_type'];
+				$prefix = substr($type, 0, -1) . '_';
+				
+				/* Determine which class we need to deal with */
+				switch($type) {
+					case 'keys':
+						$object = _('API key');
+						$field_data = 'key_token';
+						break;
+					default:
+						$object = substr($type, 0, -1);
+				}
+				
+				if (!isset($field_data)) $field_data = $prefix . 'name';
+
+				switch($_POST['bulk_action']) {
+					case 'enable':
+					case 'disable':
+					case 'delete':
+						$status = $_POST['bulk_action'] . 'd';
+						if ($status == 'enabled') $status = 'active';
+						foreach ((array) $_POST['item_id'] as $id) {
+							// Ensure proper permission
+							if ((!currentUserCan('do_everything') && userCan($id, 'do_everything')) || $id == getDefaultAdminID()) {
+								returnUnAuth();
+							}
+
+							$tmp_name = getNameFromID($id, 'fm_' . $table, $prefix, $prefix . 'id', $field_data);
+							if (updateStatus('fm_' . $table, $id, $prefix, $status, $prefix . 'id')) {
+								addLogEntry(sprintf(__('Set %s (%s) status to %s.'), $object, $tmp_name, $status), $fm_name);
+							}
+						}
+						exit('Success');
+				}
+			}
 	}
 /** Handle API key edits */
 } elseif (is_array($_POST) && array_key_exists('action', $_POST) && $_POST['action'] == 'edit_api_key') {

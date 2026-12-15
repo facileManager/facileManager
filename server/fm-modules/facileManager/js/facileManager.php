@@ -155,6 +155,31 @@ if (!isset($__FM_CONFIG)) {
 	$(function() {
 		displayHideProcessAll();
 	});
+
+	function returnOutput(response) {
+		var eachLine = response.split("\n");
+		if (eachLine.length <= 2) {
+			$("#manage_item_contents").html();
+			$("#manage_item").fadeOut(200);
+			$("#response").html("<p class=\"error\">"+response+"</p>");
+			$("#response")
+				.css("opacity", 0)
+				.slideDown(400, function() {
+					$("#response").animate(
+						{ opacity: 1 },
+						{ queue: false, duration: 200 }
+					);
+				});
+			if (response.toLowerCase().indexOf("response_close") == -1) {
+				$("#response").delay(3000).fadeTo(200, 0.00, function() {
+					$("#response").slideUp(400);
+				});
+			}
+		} else {
+			$("#manage_item").fadeIn(200);
+			$("#manage_item_contents").html(response);
+		}
+	}
 	
 	if (!onPage("admin-logs.php")) {
 		$("input:text, input:password, select, textarea").first().focus();
@@ -462,26 +487,7 @@ if (!isset($__FM_CONFIG)) {
 					}
 					displayHideProcessAll();
 				} else {
-					var eachLine = response.split("\n");
-					if (eachLine.length <= 2) {
-						$("#response").html("<p class=\"error\">"+response+"</p>");
-						$("#response")
-							.css("opacity", 0)
-							.slideDown(400, function() {
-								$("#response").animate(
-									{ opacity: 1 },
-									{ queue: false, duration: 200 }
-								);
-							});
-						if (response.toLowerCase().indexOf("response_close") == -1) {
-							$("#response").delay(3000).fadeTo(200, 0.00, function() {
-								$("#response").slideUp(400);
-							});
-						}
-					} else {
-						$("#manage_item").fadeIn(200);
-						$("#manage_item_contents").html(response);
-					}
+					returnOutput(response);
 				}
 			}
 		});
@@ -534,27 +540,60 @@ if (!isset($__FM_CONFIG)) {
 						setTimeout(function() {
 					    	$this.html("<i class=\"fa fa-trash delete\" alt=\"Delete\" title=\"Delete\" aria-hidden=\"true\"></i>");
 						}, 2000);
-						var eachLine = response.split("\n");
-						if (eachLine.length <= 2) {
-							$("#response").html("<p class=\"error\">"+response+"</p>");
-							$("#response")
-								.css("opacity", 0)
-								.slideDown(400, function() {
-									$("#response").animate(
-										{ opacity: 1 },
-										{ queue: false, duration: 200 }
-									);
-								});
-							if (response.toLowerCase().indexOf("response_close") == -1) {
-								$("#response").delay(3000).fadeTo(200, 0.00, function() {
-									$("#response").slideUp(400);
-								});
-							}
-						} else {
-							$("#manage_item").fadeIn(200);
-							$("#manage_item_contents").html(response);
-						}
+						returnOutput(response);
 					}
+				}
+			});
+		}
+		
+		return false;
+    });
+
+	/* API Key Renewals */
+    $("#table_edits").delegate("a.api-key-renew", "click tap", function(e) {
+        var $this 		= $(this);
+        var $row_id		= $this.parent().parent();
+        item_id			= $row_id.attr("id");
+        item_name		= $row_id.attr("name");
+        item_type		= $("#table_edits").attr("name");
+
+		var form_data = {
+			item_id: item_id,
+			item_type: item_type,
+			action: "api-key-renew",
+			is_ajax: 1
+		};
+
+		if (confirm("' . _('Are you sure you want to renew this item?') . ' ("+ item_name +")")) {
+			// Start spinning
+			$this.find("i.fa").addClass("fa-spin");
+
+			$.ajax({
+				type: "POST",
+				url: "fm-modules/facileManager/ajax/processPost.php",
+				data: form_data,
+				success: function(response)
+				{
+					if (response.indexOf("force_logout") >= 0 || response.indexOf("login_form") >= 0) {
+						doLogout();
+						return false;
+					} else if (response == "' . _('Success') . '") {
+						// Just a visual confirmation to the user
+						$row_id.removeClass("attention");
+						$row_id.find("a.key-expired").fadeOut("slow");
+						$row_id.addClass("success-flash");
+						$this.fadeOut("slow");
+						window.setTimeout(function() {
+							$row_id.removeClass("success-flash");
+						}, 1000);
+					} else {
+						returnOutput(response);
+					}
+
+					// Stop spinning
+					setTimeout(function() {
+						$this.find("i.fa").removeClass("fa-spin");
+					}, 2000);
 				}
 			});
 		}
@@ -1394,6 +1433,15 @@ if (!isset($__FM_CONFIG)) {
 		return false;
 	});
 
+	/* API Key Lifetime */
+	$("#manage_item_contents").delegate("#api_key_lifetime_unlimited", "click", function(e) {
+		if ($(this).is(":checked")) {
+			$("div.choices").slideUp();
+		} else {
+			$("div.choices").show("slow");
+		}
+	});
+
 	/* Admin Tools */
     $("#admin-tools").delegate("form input.button:not(\"#import-records, #import, #db-backup, #bulk_apply, .double-click\"), #module_install, #module_upgrade, #update_core",
     "click tap",function(e){
@@ -1471,6 +1519,7 @@ if (!isset($__FM_CONFIG)) {
 			$("#enforce_ssl").removeClass("disabled");
 			$("#enforce_ssl_label").removeClass("disabled");
 		}
+		$("#api_token_options").slideToggle("slow");
 	});
 	
 	$("#mail_enable").click(function() {
@@ -1612,6 +1661,7 @@ if (!isset($__FM_CONFIG)) {
 					action: "bulk",
 					bulk_action: bulk_action,
 					item_type: item_type,
+					item_sub_type: getUrlVars()["type"],
 					server_serial_no: getUrlVars()["server_serial_no"],
 					rel_url: window.location.href,
 					is_ajax: 1
@@ -1631,7 +1681,7 @@ if (!isset($__FM_CONFIG)) {
 							doLogout();
 							return false;
 						} else if (response != "Success") {
-							$("#manage_item_contents").html(response);
+							returnOutput(response);
 						} else {
 							if (bulk_action == "delete") {
 								$("#manage_item").hide();
