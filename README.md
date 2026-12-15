@@ -1,6 +1,5 @@
-facileManager
-=============
-                                          
+## facileManager
+
 (c) by facileManager project members.
 facileManager is free software released under the terms of GNU GPL v2.
 Please see LICENSE for license.
@@ -12,130 +11,45 @@ Official git repository: https://github.com/facileManager/facileManager
 Official documentation: https://docs.facilemanager.com
 
 
-Installation instructions for facileManager
-===========================================
+![facilemanager](https://raw.githubusercontent.com/facileManager/facileManager/refs/heads/master/server/fm-modules/facileManager/images/fm.png)
 
-This document describes the necessary steps to install facileManager and get it
-to a working state - it shouldn't take long at all!
+Coded with the sysadmin in mind.
 
-There are two parts: the server and the client(s).  The server is where the web
-interface will run from.  It is **_not_** required to host the MySQL database on the
-same server as the web interface.  The client runs on the servers to manage.
+## About facileManager
 
-Please note: Internet Explorer is not supported - it's too tiresome.
+Managing a server farm shouldn't be difficult. It shouldn't be monotonous either. This is where facileManager comes in.
 
-[Minimum browser versions](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark#browser_compatibility)
+facileManager is a framework for a modular suite of web apps built with the system administrator in mind. Say good-bye to manual management of services running on multiple servers and hello to a centralize web interface to manage the server farm.
 
-Prerequisites
--------------
+There are several software apps available that do a great job of managing _one server_, so facileManager is developed to overcome that limitation for sysadmins that work with a server farm where **multiple servers** are to be configured. Why manually edit server configuration files and push them out to all servers when you can have a centralized web interface aid in the configuration and backend scripts perform the push or pull mechanism? There should no longer be a need.
 
-facileManager (server) requires the following:
+facileManager is modular in design so you don't have to weed out the unnecessary modules for your environment - just have the ones you need installed. As more modules get developed, you can download and install them individually, too. The only requirement is to have the facileManager core package installed so the modules can function.
 
-* PHP 7.3.0+ with MySQL support
-* MySQL 5.0 or later
-  * Required MySQL user privileges on the database include
+User authentication supports local and LDAP users and 2FA is supported. Access can be restricted based on user or group permissions
 
-   `SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, LOCK TABLES`
+We truly hope your lives as system administrators will be eased with facileManager.
 
-* A working webserver (httpd) with mod_rewrite.so enabled
-* facileManager-core
-* JavaScript enabled in your web browser
+## facileManager is free, but your support helps
 
-fM client requires the following:
+Maintaining free, open-source, and privacy-respecting software has associated expenses that we gladly cover out-of-pocket to keep the project maintained.  However, if you'd like to contribute, below are some ways.
 
-* ISC BIND 9.3 or later (for the fmDNS module only)
-* PHP 5.0+
-* A running web server if using http(s) update methods
-  * The install script supports the following web servers:
-    * httpd
-    * lighttpd
-    * nginx
+### Donations
 
+We welcome financial donations using the link below to help offset a portion of our monthly expenses and methods to potentially increase our presense:
 
-Server Installation
--------------------
+- [Donate via PayPal](https://www.facilemanager.com/donate/)
 
-1. Move the contents of the server directory to your document root.
-   (ie /var/www/html/facileManager/)
-2. Point your web browser to http://example.com/facileManager/ or your
-   virtualhost if you set one up (ie http://facileManager.example.com).
-3. Follow the installation wizard to setup your database.
+### Alternative support
 
-Additional Steps (OS-based)
----------------------------
+Contributing financially is not the only way to support the project -- there are other ways you can help support us:
 
-The following steps need to be performed on vanilla installations of certain 
-Operating Systems to allow .htaccess files to be used.
+- **Spread the word**: Tell others about our software and how you have benefited from it
+- **Test, test, test**: One of the most important things we want to release is bug-free software. Your help can really benefit us by providing feedback on our pre-releases (and even our releases). Just download, test, and [provide your feedback](https://docs.facilemanager.com/issues/) to us. Choose the software tree you'd like to download and test at a minimum and facileManager will notify you when new versions are available for testing and use.
 
-### Debian-based/Ubuntu - 
-> Edit /etc/apache2/sites-enabled/default and change 'AllowOverride 
-> None' to 'AllowOverride All' under `<directory /var/www/>` and reload 
-> apache.
+![Software Tree Selection](https://raw.githubusercontent.com/facileManager/facileManager-docs/refs/heads/master/docs/images/SoftwareTree.png)
 
-### RHEL7/CentOS7 - 
-> Edit /etc/httpd/conf/httpd.conf and change 'AllowOverride 
-> None' to 'AllowOverride All' under `<Directory /var/www/html>` and reload 
-> apache.
+### Contributing via GitHub
 
+facileManager and its modules would not be what it is today with the many bugs, features, and pull requests that have been submitted.
 
-Client Installation
--------------------
-
-1. Move the contents of the client directory to /usr/local/ on your client
-   servers to manage. (Note: client files from the core (or complete) package
-   are also required.)
-
-   `sudo mv facileManager/client/facileManager /usr/local/`
-
-2. For each module you wish to use, run the following on each client to complete
-   the installation.
-
-   `sudo php /usr/local/facileManager/<module_name>/client.php install`
-	
-
-
-Upgrade instructions for facileManager
-======================================
-
-This section describes the necessary steps to upgrade facileManager and get it
-to a working state - it shouldn't take long at all!
-
-
-Server Upgrade
---------------
-
-1. Make a backup of your database using the built-in tool via the UI or manually.
-2. Make a backup of your config.inc.php file.
-3. Delete your old facileManager files.
-4. Extract/upload the new files from the server directory.
-5. Copy your backup of config.inc.php to the document root.
-   (ie /var/www/html/facileManager/)
-6. Login as a super-admin to facileManager and follow the wizard to upgrade 
-   your database.
-7. Once fM is upgraded, you will be redirected to the admin-modules page where
-   you can upgrade your modules individually.
-
-Alternatively, since v3.0, you can update the server through the UI (modules
-page).  You should still backup your database though!
-
-
-Client Upgrade
---------------
-
-1. Make a backup of your config.inc.php file.
-
-   `cp /usr/local/facileManager/config.inc.php .`
-
-2. Move the contents of the client directory to /usr/local/ on your client
-   servers to manage.
-
-   `sudo mv facileManager/client/facileManager /usr/local/`
-
-3. Restore your backup of config.inc.php to /usr/local/facileManager.
-
-   `sudo mv config.inc.php /usr/local/facileManager`
-
-Alternatively, since v1.1, you can update the clients through the UI (servers
-page) or by running the following on the clients:
-
-`sudo php /usr/local/facileManager/<module_name>/client.php upgrade`
+No contribution is too great or too small for us to review. Please [add your submission](https://docs.facilemanager.com/issues/), but please do fill out our template as it helps us to quickly understand your idea or reproduce the bug.
