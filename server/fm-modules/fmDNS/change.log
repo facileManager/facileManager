@@ -1,5 +1,6 @@
 7.5.0 (2026-??-??)
 ==================
+* Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
 * Server - [improvement] Added icon to server groups that have also-notify enabled.
 * Server - [improvement] Added ability to sort zone file A records by IP address instead of by name. (Issue #734)
 * Server - [improvement] Added support for zone in-view option. (Issue #748)

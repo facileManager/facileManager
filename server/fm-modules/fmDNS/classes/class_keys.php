@@ -641,7 +641,7 @@ HTML;
 				<input type="hidden" name="type" value="%s" />
 				%s 
 				<input type="submit" name="" id="" value="%s" class="button" /></form>' . "\n",
-				sanitize($_GET['type']),
+				$_GET['type'],
 				buildSelect('domain_id', 'domain_id', $available_zones, $domain_view, 1, null, true, null, null, __('Filter Zones')),
 				__('Filter')
 			);

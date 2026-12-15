@@ -44,7 +44,7 @@ class fm_accounts {
 		
 		/** Check serial number */
 		if (isset($SERIALNO)) {
-			basicGet('fm_' . $__FM_CONFIG[$module_name]['prefix'] . 'servers', sanitize($SERIALNO), 'server_', 'server_serial_no', "AND server_installed='yes'", getAccountID($AUTHKEY));
+			basicGet('fm_' . $__FM_CONFIG[$module_name]['prefix'] . 'servers', intval($SERIALNO), 'server_', 'server_serial_no', "AND server_installed='yes'", getAccountID($AUTHKEY));
 			if (!$fmdb->num_rows) return _('Server is not found.') . "\n";
 		}
 		
@@ -60,10 +60,9 @@ class fm_accounts {
 	function verifyAccount($AUTHKEY) {
 		global $fmdb;
 		
-		if (!isset($AUTHKEY)) return _('Account is not found.') . "\n";
+		if (!isset($AUTHKEY) || !preg_match('/^[a-zA-Z0-9]+$/', $AUTHKEY)) return _('Account is not found.') . "\n";
 
-		$query = "SELECT * FROM fm_accounts WHERE account_key='" . sanitize($AUTHKEY) . "'";
-		$result = $fmdb->get_results($query);
+		$fmdb->get_results("SELECT * FROM fm_accounts WHERE account_key='$AUTHKEY'");
 		if (!$fmdb->num_rows) return _('Account is not found.') . "\n";
 		
 		$acct_results = $fmdb->last_result;

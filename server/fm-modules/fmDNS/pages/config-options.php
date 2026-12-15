@@ -35,11 +35,11 @@ if (!array_key_exists($option_type, $__FM_CONFIG['options']['avail_types'])) {
 $display_option_type = $__FM_CONFIG['options']['avail_types'][$option_type];
 $display_option_type_sql = $option_type;
 $display_option_sub = null;
-$server_serial_no = (isset($_REQUEST['server_serial_no'])) ? sanitize($_REQUEST['server_serial_no']) : 0;
+$server_serial_no = (isset($_REQUEST['server_serial_no'])) ? intval($_REQUEST['server_serial_no']) : 0;
 
 /* Configure options for a view */
 if (array_key_exists('view_id', $_GET) && !array_key_exists('server_id', $_GET)) {
-	$view_id = (isset($_GET['view_id'])) ? sanitize($_GET['view_id']) : null;
+	$view_id = (isset($_GET['view_id'])) ? intval($_GET['view_id']) : null;
 	if (!$view_id) {
 		header('Location: ' . $GLOBALS['basename']);
 		exit;
@@ -59,7 +59,7 @@ if (array_key_exists('view_id', $_GET) && !array_key_exists('server_id', $_GET))
 	$rel = $view_id;
 /* Configure options for a zone */
 } elseif (array_key_exists('domain_id', $_GET)) {
-	$domain_id = (isset($_GET['domain_id'])) ? sanitize($_GET['domain_id']) : null;
+	$domain_id = (isset($_GET['domain_id'])) ? intval($_GET['domain_id']) : null;
 	if (!$domain_id) {
 		header('Location: ' . $GLOBALS['basename']);
 		exit;
@@ -83,7 +83,7 @@ if (array_key_exists('view_id', $_GET) && !array_key_exists('server_id', $_GET))
 	$rel = $domain_id;
 /* Configure options for a server (not server overrides) */
 } elseif (array_key_exists('server_id', $_GET) && $display_option_type_sql != 'rpz') {
-	$server_id = (isset($_GET['server_id'])) ? sanitize($_GET['server_id']) : null;
+	$server_id = (isset($_GET['server_id'])) ? intval($_GET['server_id']) : null;
 	if (!$server_id) {
 		header('Location: ' . $GLOBALS['basename']);
 		exit;

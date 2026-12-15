@@ -199,7 +199,7 @@ function buildModuleToolbar() {
 		$domain_menu = sprintf('
 			%s:<span>%s</span>%s<span class="pending-changes">%s</span><br />%s:<span>%s</span>
 		', __('Domain'), $domain, $icon, $pending_changes, __('View'), $fm_dns_zones->IDs2Name($domain_view, 'view'));
-		if ($parent_domain_id = getNameFromID($_GET['domain_id'], 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_clone_domain_id')) {
+		if ($parent_domain_id = getNameFromID(intval($_GET['domain_id']), 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_clone_domain_id')) {
 			basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $parent_domain_id, 'domain_', 'domain_id');
 			extract(get_object_vars($fmdb->last_result[0]));
 			$domain_name = displayFriendlyDomainName($domain_name);
@@ -208,7 +208,7 @@ function buildModuleToolbar() {
 			%s:<span><a href="zone-records.php?map=%s&domain_id=%s%s" title="%s">%s</a></span>
 		', __('Clone of'), $domain_mapping, $parent_domain_id, $record_type_uri, __('Edit parent zone records'), $domain_name);
 		}
-		if ($parent_domain_id = getNameFromID($_GET['domain_id'], 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_template_id')) {
+		if ($parent_domain_id = getNameFromID(intval($_GET['domain_id']), 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_', 'domain_id', 'domain_template_id')) {
 			basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $parent_domain_id, 'domain_', 'domain_id');
 			extract(get_object_vars($fmdb->last_result[0]));
 			$domain_name = displayFriendlyDomainName($domain_name);

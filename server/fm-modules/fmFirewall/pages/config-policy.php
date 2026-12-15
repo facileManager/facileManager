@@ -29,7 +29,7 @@ if (isset($_SESSION['module'])) include(ABSPATH . 'fm-modules/' . $_SESSION['mod
 
 $server_config_page = $GLOBALS['RELPATH'] . $menu[getParentMenuKey()][4];
 $type = (isset($_GET['type']) && array_key_exists(sanitize(strtolower($_GET['type'])), $__FM_CONFIG['policy']['avail_types'])) ? sanitize(strtolower($_GET['type'])) : 'filter';
-$server_serial_no = (isset($_GET['server_serial_no'])) ? sanitize($_GET['server_serial_no']) : null;
+$server_serial_no = (isset($_GET['server_serial_no'])) ? intval($_GET['server_serial_no']) : null;
 if ($server_serial_no === 0) {
 	header('Location: ' . $GLOBALS['basename']);
 	exit;

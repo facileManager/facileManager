@@ -33,7 +33,7 @@ if (isset($_GET['record_type'])) {
 }
 
 if (isset($_GET['domain_id'])){
-	$domain_id = $_GET['domain_id'];
+	$domain_id = intval($_GET['domain_id']);
 } else {
 	header('Location: ' . getMenuURL(__('Zones')));
 	exit;

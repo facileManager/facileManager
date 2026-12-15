@@ -1,5 +1,6 @@
 0.12.4 (2026-??-??)
 ===================
+* Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 0.12.3 (2026-09-06)
