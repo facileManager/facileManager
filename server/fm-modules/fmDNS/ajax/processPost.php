@@ -106,6 +106,7 @@ if (is_array($_POST) && count($_POST) && currentUserCan($allowed_capabilities, $
 	$table = $__FM_CONFIG[$_SESSION['module']]['prefix'] . $_POST['item_type'];
 	$item_type = $_POST['item_type'];
 	$prefix = substr($item_type, 0, -1) . '_';
+	$config_assoc_type = (strlen($item_type) > 3) ? rtrim($item_type, 's') : $item_type;
 	
 	/* Determine which class we need to deal with */
 	switch($item_type) {
@@ -138,6 +139,7 @@ if (is_array($_POST) && count($_POST) && currentUserCan($allowed_capabilities, $
 			$type = isset($_POST['log_type']) ? $_POST['log_type'] : 'channel';
 			$object = $type;
 			$field_data = $prefix . 'data';
+			$config_assoc_type = 'cfg';
 			break;
 		case 'soa':
 			$post_class = $fm_module_templates;
@@ -164,6 +166,9 @@ if (is_array($_POST) && count($_POST) && currentUserCan($allowed_capabilities, $
 			$prefix = 'cfg_';
 			$type = $object = $item_type;
 			$field_data = $prefix . 'data';
+			if ($config_assoc_type == 'dnssec-policy') {
+				$config_assoc_type = 'dnssec';
+			}
 			break;
 		default:
 			$post_class = ${"fm_{$__FM_CONFIG[$_SESSION['module']]['prefix']}{$item_type}"};
@@ -186,8 +191,8 @@ if (is_array($_POST) && count($_POST) && currentUserCan($allowed_capabilities, $
 		case 'edit':
 		case 'update':
 			if (isset($_POST['item_status'])) {
-				if (!updateStatus('fm_' . $table, $id, $prefix, $_POST['item_status'], $prefix . 'id')) {
-					exit(sprintf(__('This item could not be set to %s.') . "\n", $_POST['item_status']));
+				if (!in_array($_POST['item_status'], ['active', 'disabled', 'deleted']) || !updateStatus('fm_' . $table, $id, $prefix, $_POST['item_status'], $prefix . 'id', $config_assoc_type)) {
+					exit(__('This item status could not be updated.') . "\n");
 				} else {
 					setBuildUpdateConfigFlag($server_serial_no, 'yes', 'build');
 					$tmp_name = getNameFromID($id, 'fm_' . $table, $prefix, $prefix . 'id', $field_data);

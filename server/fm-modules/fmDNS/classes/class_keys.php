@@ -192,12 +192,25 @@ class fm_dns_keys {
 		
 		/** Are there any corresponding configs? */
 		if (getConfigAssoc($id, 'key')) {
-			return formatError(__('This item is still being referenced and could not be deleted.'), 'sql');
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 
-		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'keys', 'key_', 'key_id', 'key_name');
+		basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'keys', $id, 'key_', 'key_id');
+		if (!$fmdb->num_rows) {
+			return formatError(__('This item could not be deleted because a database error occurred.'), 'sql');
+		}
+		$result = $fmdb->last_result[0];
+
+		if ($result->key_type == 'dnssec' && $result->key_status != 'revoked') {
+			return formatError(__('This key must be revoked first.'));
+		}
+		if ($result->key_signing == 'yes') {
+			return formatError(__('This key is currently being used to sign a zone and cannot be deleted.'));
+		}
+
+		$tmp_name = $result->key_name;
 		if (updateStatus('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'keys', $id, 'key_', 'deleted', 'key_id') === false) {
-			return formatError(__('This key could not be deleted because a database error occurred.'), 'sql');
+			return formatError(__('This item could not be deleted because a database error occurred.'), 'sql');
 		} else {
 			setBuildUpdateConfigFlag($server_serial_no, 'yes', 'build');
 			addLogEntry(sprintf(__("Key '%s' was deleted."), $tmp_name));

@@ -220,6 +220,11 @@ class fm_dns_masters {
 	function delete($id, $server_serial_no = 0) {
 		global $fmdb, $__FM_CONFIG, $fm_dns_acls;
 		
+		/** Are there any corresponding configs? */
+		if (getConfigAssoc($id, 'master')) {
+			return formatError(__('This item is still being referenced and could not be deleted.'));
+		}
+
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'masters', 'master_', 'master_id', 'master_name');
 		if (!$tmp_name) {
 			$tmp_parent_id = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'masters', 'master_', 'master_id', 'master_parent_id');
@@ -257,7 +262,7 @@ class fm_dns_masters {
 		if (currentUserCan('manage_servers', $_SESSION['module'])) {
 			$edit_status = '<td class="column-actions">';
 			$edit_status .= '<a class="edit_form_link">' . $__FM_CONFIG['icons']['edit'] . '</a>';
-			if (!getConfigAssoc($row->master_id, 'primary')) {
+			if (!getConfigAssoc($row->master_id, 'master')) {
 				$edit_status .= '<a class="status_form_link" rel="';
 				$edit_status .= ($row->master_status == 'active') ? 'disabled' : 'active';
 				$edit_status .= '">';

@@ -799,19 +799,26 @@ function getConfigAssoc($id, $type) {
 
 	/** Controls */
 	$queries[] = "SELECT control_id FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}controls WHERE account_id='{$_SESSION['user']['account_id']}' AND control_status!='deleted' AND (
-			control_addresses='{$type}_{$id}' OR control_addresses LIKE '{$type}_{$id};%' OR control_addresses LIKE '%;{$type}_{$id};%' OR control_addresses LIKE '%;{$type}_{$id}'
+			control_addresses='{$type}_{$id}' OR control_addresses LIKE '{$type}_{$id},%' OR control_addresses LIKE '%,{$type}_{$id},%' OR control_addresses LIKE '%,{$type}_{$id}' OR
+			control_addresses='!{$type}_{$id}' OR control_addresses LIKE '!{$type}_{$id},%' OR control_addresses LIKE '%,!{$type}_{$id},%' OR control_addresses LIKE '%,!{$type}_{$id}'
 		)";
 
 	/** Masters */
 	$queries[] = "SELECT master_id FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}masters WHERE account_id='{$_SESSION['user']['account_id']}' AND master_status!='deleted' AND (
-			master_addresses='{$type}_{$id}' OR master_addresses LIKE '{$type}_{$id};%' OR master_addresses LIKE '%;{$type}_{$id};%' OR master_addresses LIKE '%;{$type}_{$id}'
+			master_addresses='{$type}_{$id}' OR master_addresses='!{$type}_{$id}'
 		)";
 
 	/** ACLs */
 	$queries[] = "SELECT acl_id FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}acls WHERE account_id='{$_SESSION['user']['account_id']}' AND acl_status!='deleted' AND (
-			acl_addresses='{$type}_{$id}' OR acl_addresses LIKE '{$type}_{$id};%' OR acl_addresses LIKE '%;{$type}_{$id};%' OR acl_addresses LIKE '%;{$type}_{$id}' OR
-			acl_addresses='!{$type}_{$id}' OR acl_addresses LIKE '!{$type}_{$id};%' OR acl_addresses LIKE '%;!{$type}_{$id};%' OR acl_addresses LIKE '%;!{$type}_{$id}'
+			acl_addresses='{$type}_{$id}' OR acl_addresses='!{$type}_{$id}'
 		)";
+
+	/** Views */
+	if ($type == 'view') {
+		$queries[] = "SELECT domain_id FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}domains WHERE account_id='{$_SESSION['user']['account_id']}' AND domain_status!='deleted' AND (
+				`domain_view`={$id} or `domain_view` LIKE '{$id};%' or `domain_view` LIKE '%;{$id}' or `domain_view` LIKE '%;{$id};%'
+			)";
+	}
 
 	foreach ($queries as $query) {
 		if ($fmdb->get_results($query)) {

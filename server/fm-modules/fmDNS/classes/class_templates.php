@@ -218,6 +218,13 @@ HTML;
 	function delete($id, $prefix, $table) {
 		global $fmdb, $__FM_CONFIG;
 		
+		/** Cannot delete templates in use */
+		$check_field = ($prefix == 'soa') ? 'soa_id' : 'domain_template_id';
+		basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $id, 'domain_', $check_field);
+		if ($fmdb->num_rows) {
+			return formatError(__('This item is still being referenced and could not be deleted.'));
+		}
+
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . $table, $prefix . '_', $prefix . '_id', $prefix . '_name');
 		if (updateStatus('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . $table, $id, $prefix . '_', 'deleted', $prefix . '_id') === false) {
 			return formatError(__('This template could not be deleted because a database error occurred.'), 'sql');

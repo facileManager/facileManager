@@ -203,7 +203,7 @@ class fm_dns_views {
 		/** Are there any associated zones? */
 		basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', 'domain_id', 'domain_', "AND (`domain_view`=$id or `domain_view` LIKE '$id;%' or `domain_view` LIKE '%;$id' or `domain_view` LIKE '%;$id;%')");
 		if ($fmdb->num_rows) {
-			return __('There are zones associated with this view.');
+			return formatError(__('This item is still being referenced and could not be deleted.'));
 		}
 		
 		/** Are there any corresponding configs to delete? */
@@ -211,14 +211,14 @@ class fm_dns_views {
 		if ($fmdb->num_rows) {
 			/** Delete corresponding configs */
 			if (updateStatus('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', $id, 'cfg_', 'deleted', 'view_id') === false) {
-				return formatError(__('The corresponding configs could not be deleted.'), 'sql');
+				return formatError(__('This item could not be deleted because a database error occurred.'), 'sql');
 			}
 		}
 		
 		/** Delete view */
 		$tmp_name = getNameFromID($id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'views', 'view_', 'view_id', 'view_name');
 		if (updateStatus('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'views', $id, 'view_', 'deleted', 'view_id') === false) {
-			return formatError(__('This view could not be deleted because a database error occurred.'), 'sql');
+			return formatError(__('This item could not be deleted because a database error occurred.'), 'sql');
 		} else {
 //			setBuildUpdateConfigFlag($server_serial_no, 'yes', 'build');
 			$log_message = __('Deleted a view') . ":\n";

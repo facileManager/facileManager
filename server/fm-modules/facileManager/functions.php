@@ -728,10 +728,14 @@ function basicGetList($table, $id = 'id', $prefix = '', $sql = null, $limit = nu
  * @since 1.0
  * @package facileManager
  */
-function updateStatus($table, $id, $prefix, $status, $field = 'id') {
+function updateStatus($table, $id, $prefix, $status, $field = 'id', $type = null) {
 	global $fmdb;
 	
-	$query = "UPDATE `$table` SET `{$prefix}status`='" . sanitize($status) . "' WHERE account_id='{$_SESSION['user']['account_id']}' AND `$field`='" . sanitize($id) . "'";
+	if ($status == 'disabled' && isset($type) && getConfigAssoc($id, $type)) {
+		exit(__('This item is still being referenced and could not be disabled.') . "\n");
+	}
+
+	$query = "UPDATE `$table` SET `{$prefix}status`='" . sanitize($status) . "' WHERE account_id='{$_SESSION['user']['account_id']}' AND `$field`=" . intval($id);
 
 	return $fmdb->query($query);
 }

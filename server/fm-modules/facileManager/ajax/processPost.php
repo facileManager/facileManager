@@ -312,7 +312,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 			exit(_('Error: Malformed request.'));
 		case 'api-key-renew':
 			if (isset($id)) {
-				$renew_status = $fm_users->renew_api_key(sanitize($id));
+				$renew_status = $fm_users->renew_api_key(intval($id));
 				if ($renew_status !== true) {
 					exit($renew_status);
 				} else {
