@@ -749,20 +749,7 @@ $(document).ready(function() {
 							$("."+$subelement).remove();
 						});
 					} else {
-						$("#response").html("<p class=\"error\">"+response+"</p>");
-						$("#response")
-							.css("opacity", 0)
-							.slideDown(400, function() {
-								$("#response").animate(
-									{ opacity: 1 },
-									{ queue: false, duration: 200 }
-								);
-							});
-						if (response.toLowerCase().indexOf("response_close") == -1) {
-							$("#response").delay(3000).fadeTo(200, 0.00, function() {
-								$("#response").slideUp(400);
-							});
-						}
+						returnOutput(response);
 					}
 				}
 			});
@@ -848,7 +835,7 @@ $(document).ready(function() {
 		}
 	});
 
-	/* Zone subelement deletes */
+	/* Zone favorites */
 	$("#table_edits").delegate("i.zone-favorite", "click tap", function(e) {
 		var $this 		= $(this);
 		item_type		= $("#table_edits").attr("name");
@@ -885,20 +872,7 @@ $(document).ready(function() {
 						});
 					}, 10);
 				} else {
-					$("#response").html("<p class=\"error\">"+response+"</p>");
-					$("#response")
-						.css("opacity", 0)
-						.slideDown(400, function() {
-							$("#response").animate(
-								{ opacity: 1 },
-								{ queue: false, duration: 200 }
-							);
-						});
-					if (response.toLowerCase().indexOf("response_close") == -1) {
-						$("#response").delay(3000).fadeTo(200, 0.00, function() {
-							$("#response").slideUp(400);
-						});
-					}
+					returnOutput(response);
 				}
 			}
 		});

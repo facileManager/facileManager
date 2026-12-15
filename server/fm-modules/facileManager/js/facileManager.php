@@ -155,31 +155,6 @@ if (!isset($__FM_CONFIG)) {
 	$(function() {
 		displayHideProcessAll();
 	});
-
-	function returnOutput(response) {
-		var eachLine = response.split("\n");
-		if (eachLine.length <= 2) {
-			$("#manage_item_contents").html();
-			$("#manage_item").fadeOut(200);
-			$("#response").html("<p class=\"error\">"+response+"</p>");
-			$("#response")
-				.css("opacity", 0)
-				.slideDown(400, function() {
-					$("#response").animate(
-						{ opacity: 1 },
-						{ queue: false, duration: 200 }
-					);
-				});
-			if (response.toLowerCase().indexOf("response_close") == -1) {
-				$("#response").delay(3000).fadeTo(200, 0.00, function() {
-					$("#response").slideUp(400);
-				});
-			}
-		} else {
-			$("#manage_item").fadeIn(200);
-			$("#manage_item_contents").html(response);
-		}
-	}
 	
 	if (!onPage("admin-logs.php")) {
 		$("input:text, input:password, select, textarea").first().focus();
@@ -2198,6 +2173,31 @@ function setSubmenuHeight() {
 			"max-height": remainingHeight + "px"
 		});
 	});
+}
+
+function returnOutput(response) {
+	var eachLine = response.split("\n");
+	if (eachLine.length <= 2) {
+		$("#manage_item_contents").html();
+		$("#manage_item").fadeOut(200);
+		$("#response").html("<p class=\"error\">"+response+"</p>");
+		$("#response")
+			.css("opacity", 0)
+			.slideDown(400, function() {
+				$("#response").animate(
+					{ opacity: 1 },
+					{ queue: false, duration: 200 }
+				);
+			});
+		if (response.toLowerCase().indexOf("response_close") == -1) {
+			$("#response").delay(3000).fadeTo(200, 0.00, function() {
+				$("#response").slideUp(400);
+			});
+		}
+	} else {
+		$("#manage_item").fadeIn(200);
+		$("#manage_item_contents").html(response);
+	}
 }
 ';
 }
