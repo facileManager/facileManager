@@ -54,7 +54,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		if (!isset($fm_module_servers)) include(ABSPATH . 'fm-modules/' . $_SESSION['module'] . '/classes/class_servers.php');
 		$server_group_ids = $fm_module_servers->getServerGroupIDs(getNameFromID($server_serial_no, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_id'));
 
-		$GLOBALS['built_domain_ids'] = array();
+		$GLOBALS['built_domain_ids'] = $GLOBALS['built_domain_ids_for_inview'] = [];
 		
 		list($server_version) = explode('-', getNameFromID($server_serial_no, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_version'));
 		if (!$server_version) {
@@ -879,6 +879,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 							if (isset($zone_result[$i]->parent_domain_id)) {
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->parent_domain_id);
 								if ($fmdb->num_rows) $file_ext = '.' . $zone_result[$i]->parent_domain_id;
+							} elseif ($zone_result[$i]->domain_name == '.') {
+								$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 							} else {
 								$zone_result[$i]->parent_domain_id = $zone_result[$i]->domain_id;
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->domain_id);
@@ -975,6 +977,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			}
 
 			for ($i=0; $i < $count; $i++) {
+				/** Prepare for fmDNS custom url-redirect */
 				if ($zone_result[$i]->domain_type == 'url-redirect') {
 					$zone_result[$i]->domain_type = 'primary';
 				}
@@ -1002,12 +1005,18 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 				
 				/** Valid SOA and NS records must exist */
 				if ((getSOACount($zone_result[$i]->domain_id) && getNSCount($zone_result[$i]->domain_id)) ||
-					$zone_result[$i]->domain_type != 'primary') {
+					!in_array($zone_result[$i]->domain_type, ['primary', 'redirect'])) {
 
 					$domain_name_file = $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name));
 					$domain_name = isset($zone_result[$i]->domain_name_file) ? $this->getDomainName($zone_result[$i]->domain_mapping, trimFullStop($zone_result[$i]->domain_name_file)) : $domain_name_file;
 					list ($domain_type, $auto_zone_options) = $this->processServerGroups($zone_result[$i], $server_id, $view_id);
-					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
+
+					/** Check minimum version for redirect zones */
+					if ($domain_type == 'redirect' && version_compare($server_version, '9.9.0', '<')) {
+						continue;
+					}
+
+					$zones .= sprintf('zone "%s" {', ($domain_name == '.') ? $domain_name : trimFullStop($domain_name)) . "\n";
 					$zones .= "\ttype $domain_type;\n";
 					$default_file_ext = $file_ext = '';
 					
@@ -1015,6 +1024,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					if (isset($zone_result[$i]->parent_domain_id)) {
 						basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->parent_domain_id);
 						if ($fmdb->num_rows) $file_ext = '.' . $zone_result[$i]->parent_domain_id;
+					} elseif ($zone_result[$i]->domain_name == '.') {
+						$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 					} else {
 						$zone_result[$i]->parent_domain_id = $zone_result[$i]->domain_id;
 						basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result[$i]->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result[$i]->domain_id);
@@ -1026,31 +1037,63 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					}
 					unset($default_file_ext);
 					
-					switch($domain_type) {
-						case 'primary':
-						case 'secondary':
-							$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
-							$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
-							$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
-							$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
-							/** Build zone file */
-							$zone_file_contents = ($domain_type == 'primary') ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
-							if ($zone_file_contents != null) {
-								if (version_compare($server_version, '9.16.12', '<')) {
-									$domain_type = 'master';
+					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
+
+					/** Handle in-view zones */
+					$in_view_name = false;
+					foreach ((array) $GLOBALS['built_domain_ids_for_inview'] as $stored_view_name => $domain_ids) {
+						if (array_search($zone_result[$i]->domain_id, (array) $domain_ids, true) !== false) {
+							$in_view_name = $stored_view_name;
+							unset($stored_view_name, $domain_ids);
+							break;
+						}
+					}
+
+					if (version_compare($server_version, '9.10.0', '>=') && $in_view_name !== false && $in_view_name != $view_name && in_array($domain_type, ['primary', 'secondary'])) {
+						$zones .= sprintf("\tin-view %s;\n", $in_view_name);
+						$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options, ['forward', 'forwarders']);
+					} else {
+						$zones .= "\ttype $domain_type;\n";
+						switch($domain_type) {
+							case 'primary':
+							case 'secondary':
+							case 'redirect':
+								$zone_data_dir = ($server_slave_zones_dir && $domain_type == 'secondary') ? $server_slave_zones_dir : $server_zones_dir;
+								$domain_name_file = str_replace('{ZONENAME}', trimFullStop($domain_name_file) . $file_ext, $file_format);
+								$zones .= "\tfile \"$zone_data_dir/$domain_type/$domain_name_file\";\n";
+								$zones .= $this->getZoneOptions(array($zone_result[$i]->domain_id, $zone_result[$i]->parent_domain_id, $zone_result[$i]->domain_template_id), $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+								/** Build zone file */
+								$zone_file_contents = (in_array($domain_type, ['primary', 'redirect'])) ? $this->buildZoneFile($zone_result[$i], $server_serial_no, $server_group_ids) : null;
+								if ($zone_file_contents != null) {
+									if ($domain_type == 'primary' && version_compare($server_version, '9.16.12', '<')) {
+										$domain_type = 'master';
+									}
+									$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
 								}
-								$files[$zone_data_dir . '/' . $domain_type . '/' . $domain_name_file] = array('contents' => $zone_file_contents, 'syntax_check' => $zone_result[$i]->domain_check_config);
-							}
-							unset($zone_file_contents);
-							break;
-						case 'stub':
-							$zone_data_dir = ($server_slave_zones_dir) ? $server_slave_zones_dir : $server_zones_dir;
-							$zones .= "\tfile \"$zone_data_dir/stub/" . str_replace('{ZONENAME}', trimFullStop($domain_name) . $file_ext, $file_format) . "\";\n";
-							$domain_master_servers = str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($zone_result[$i]->domain_id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='primaries'")), ';'));
-							$zones .= "\tprimaries { " . trim($fm_dns_acls->parseACL($domain_master_servers), '; ') . "; };\n";
-							break;
-						case 'forward':
-							$zones .= $this->getZoneOptions($zone_result[$i]->domain_id, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+								unset($zone_file_contents);
+
+								/** Keep track of zone data for in-view use */
+								$domain_id_exists = false;
+								foreach ((array) $GLOBALS['built_domain_ids_for_inview'] as $built_domain_ids) {
+									if (in_array($zone_result[$i]->domain_id, (array) $built_domain_ids, true)) {
+										$domain_id_exists = true;
+										break;
+									}
+								}
+								if (!$domain_id_exists) {
+									$GLOBALS['built_domain_ids_for_inview'][$view_name][] = $zone_result[$i]->domain_id;
+								}
+
+								break;
+							case 'stub':
+								$zone_data_dir = ($server_slave_zones_dir) ? $server_slave_zones_dir : $server_zones_dir;
+								$zones .= "\tfile \"$zone_data_dir/stub/" . str_replace('{ZONENAME}', trimFullStop($domain_name) . $file_ext, $file_format) . "\";\n";
+								$domain_master_servers = str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($zone_result[$i]->domain_id, 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='primaries'")), ';'));
+								$zones .= "\tprimaries { " . trim($fm_dns_acls->parseACL($domain_master_servers), '; ') . "; };\n";
+								break;
+							case 'forward':
+								$zones .= $this->getZoneOptions($zone_result[$i]->domain_id, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options);
+						}
 					}
 					$zones .= "};\n";
 
@@ -1197,6 +1240,8 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 							if (isset($zone_result->parent_domain_id)) {
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result->parent_domain_id);
 								if ($fmdb->num_rows) $file_ext = '.' . $zone_result->parent_domain_id;
+							} elseif ($zone_result->domain_name == '.') {
+								$file_ext = 'redirect.' . $zone_result[$i]->domain_id;
 							} else {
 								$zone_result->parent_domain_id = $zone_result->domain_id;
 								basicGet('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'domains', $zone_result->domain_name, 'domain_', 'domain_name', 'AND domain_id!=' . $zone_result->domain_id);
@@ -1342,7 +1387,11 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 		} else {
 			$valid_domain_ids = "='{$domain->domain_id}'";
 		}
-		$order_sql = ($domain->domain_mapping == 'reverse') ? array('record_type', 'INET_ATON(record_name)', 'record_value') : array('record_type', 'record_name', 'INET_ATON(record_value)');
+		if ($domain->domain_mapping == 'reverse') {
+			$order_sql = ['record_type', 'INET_ATON(record_name)', 'record_value'];
+		} else {
+			$order_sql = (getOption('zone_sort_rr_by_ip', $_SESSION['user']['account_id'], $_SESSION['module']) == 'yes') ? ['record_type', 'INET_ATON(record_value)', 'record_name'] : ['record_type', 'record_name', 'INET_ATON(record_value)'];
+		}
 		$record_sql = "AND domain_id $valid_domain_ids AND record_status='active'";
 		$record_sql .= $skipped_records ? ' AND record_id NOT IN (' . implode(',', $skipped_records) . ')' : null;
 		$result = basicGetList('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'records', $order_sql, 'record_', $record_sql);
@@ -1585,6 +1634,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			$parent_zone->domain_id = ($zone->domain_clone_domain_id) ? $zone->domain_clone_domain_id : $zone->domain_template_id;
 			$parent_zone->domain_name = $zone->domain_name;
 			$parent_zone->domain_name_file = $zone->domain_name;
+			$parent_zone->domain_clone_inview = $zone->domain_clone_inview;
 			$parent_zone->domain_clone_dname = $zone->domain_clone_dname;
 			$parent_zone->domain_dnssec = $zone->domain_dnssec;
 			$parent_zone->domain_dnssec_sig_expire = $zone->domain_dnssec_sig_expire;
@@ -1975,9 +2025,10 @@ HTML;
 	 * @param string $domain_type Type of zone (master, slave, etc.)
 	 * @param array $server_group_ids Server IDs of the server group
 	 * @param array $auto_zone_options Automatically generated zone options
+	 * @param array $include_only Only include the following options
 	 * @return string
 	 */
-	function getZoneOptions($domain_ids, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options = array()) {
+	function getZoneOptions($domain_ids, $server_serial_no, $domain_type, $server_group_ids, $auto_zone_options = [], $include_only = []) {
 		global $fmdb, $__FM_CONFIG, $fm_module_options;
 		
 		/** Ensure $domain_ids is an array) */
@@ -2053,6 +2104,7 @@ HTML;
 		}
 		
 		foreach ($config_array as $cfg_name => $cfg_data) {
+			if (is_array($include_only) && count($include_only) && !in_array($cfg_name, $include_only)) continue;
 			if ($cfg_name == 'include') continue;
 			list($cfg_info, $cfg_comment) = $cfg_data;
 
@@ -2162,19 +2214,23 @@ HTML;
 		
 		$config = '';
 		
-		$query = "SELECT def_multiple_values,def_minimum_version FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}functions WHERE def_option = '{$cfg_name}' $sql";
+		$query = "SELECT def_multiple_values,def_minimum_version,def_removed_version FROM fm_{$__FM_CONFIG['fmDNS']['prefix']}functions WHERE def_option = '{$cfg_name}' $sql";
 		$fmdb->get_results($query);
 		if (!$fmdb->num_rows) {
 			return;
 		} else {
 			$def_multiple_values = $fmdb->last_result[0]->def_multiple_values;
 			$def_minimum_version = (isset($fmdb->last_result[0]->def_minimum_version)) ? $fmdb->last_result[0]->def_minimum_version : 0;
+			$def_removed_version = $fmdb->last_result[0]->def_removed_version;
 		}
 
 		// Ensure minimum version is achieved
 		if ($server_info && $server_info->server_version) {
 			if (version_compare($server_info->server_version, $def_minimum_version, '<')) {
 				return $tab . sprintf(__('// BIND %s or greater is required for %s'), $def_minimum_version, $cfg_name) . "\n";
+			}
+			if ($def_removed_version && version_compare($def_removed_version, $server_info->server_version, '<')) {
+				return $tab . sprintf(__('// %s was removed in BIND %s'), $cfg_name, $def_removed_version) . "\n";
 			}
 		}
 		

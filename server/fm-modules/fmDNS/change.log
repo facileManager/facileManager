@@ -1,3 +1,18 @@
+7.5.0 (2026-??-??)
+==================
+* Server - [improvement] Added icon to server groups that have also-notify enabled.
+* Server - [improvement] Added ability to sort zone file A records by IP address instead of by name. (Issue #734)
+* Server - [improvement] Added support for zone in-view option. (Issue #748)
+* Server - [improvement] Removed an unnecessary click during zone file imports.
+* Server - [improvement] Pressing ENTER while in a record input field triggers the form validation for that line.
+* Server - [improvement] Added the 'redirect' zone type.
+* Server - [improvement] Added support for missing block statements and added messaging when they have been removed from BIND.
+* Server - [improvement] Changed the record 'Skip Import' checkbox to icons and introduced the ability to
+           replace the content of a skipped record inline.
+* Server - [improvement] Skipped records that are replaced inline can show temporarily show the original record.
+* Server - [improvement] The record type of existing records can now be changed without having to recreate it.
+* Server - [bug] Fixed CSS styling of long read-only text in record values.
+
 7.4.7 (2026-09-23)
 ==================
 * Server - [bug] Fixed missing URI record type link when viewing all records.

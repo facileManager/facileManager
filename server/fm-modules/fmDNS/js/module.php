@@ -39,12 +39,26 @@ $(document).ready(function() {
 		var KEYCODE_ESC = 27;
 		
 		$(document).keyup(function(e) {
-			if (e.keyCode == KEYCODE_ESC) { 
-				var $row_element = $(":focus").parents("tr");
-				if ($row_element.hasClass("notice")) {
+			var $focused = $(":focus");
+			if (!$focused.length || $focused.closest(".select2-container").length || $focused.is("select, .select2-search__field")) {
+				return;
+			}
+			if (!$focused.is("input[type=\"text\"], input:not([type]), textarea")) {
+				return;
+			}
+
+			if (e.keyCode == KEYCODE_ESC) {
+				var $row_element = $focused.parents("tr");
+				if ($row_element.hasClass("notice") || $row_element.hasClass("record-changed")) {
 					$row_element.find(".inline-record-cancel").click();
 				}
-			} 
+			}
+			if (e.keyCode == KEYCODE_ENTER) {
+				var $row_element = $focused.parents("tr");
+				if ($row_element.hasClass("notice") || $row_element.hasClass("record-changed")) {
+					$row_element.find(".inline-record-validate").click();
+				}
+			}
 		});
 
 		$(window).on("beforeunload", function() {
@@ -58,6 +72,9 @@ $(document).ready(function() {
 		/* Changing record values */
 		$(".table-results-container .display_results").delegate("input:not([id^=\'record_delete_\']), select, textarea", "change input", function(e) {
 			var $row_element = $(this).parents("tr");
+			if ($row_element.data("original-html") === undefined) {
+				$row_element.data("original-html", $row_element[0].outerHTML);
+			}
 
 			$row_element.not(".new-record").addClass("build");
 			if (!$row_element.hasClass("attention")) {
@@ -141,10 +158,13 @@ $(document).ready(function() {
 		return false;
 	});
 
-	/* New record type select change */
+	/* Record type select change */
 	$("#zone-records-form").delegate("select.record-type", "change", function() {
 		var $this 		 = $(this);
 		var $row_element = $(this).parents("tr");
+		if ($row_element.data("original-html") === undefined) {
+			$row_element.data("original-html", $row_element[0].outerHTML);
+		}
 
 		var form_data = {
 			action: "get-record-value-form",
@@ -179,30 +199,161 @@ $(document).ready(function() {
 		return false;
 	});
 
+	/* Imported record overwrite form */
+	$("#zone-records-form").delegate(".record-overwrite, .view-original-record", "click tap", function() {
+		var $this 		 = $(this);
+		var $row_element = $(this).parents("tr");
+		var recordId     = $(this).closest("tr").data("record-id");
+		original_html    = $row_element[0].outerHTML;
+		get_original     = false;
+		if ($this.hasClass("checked")) {
+			get_original = true;
+		}
+
+		var form_data = {
+			action: "get-record-overwrite-form",
+			domain_id: getUrlVars()["domain_id"],
+			record_id: recordId,
+			page_record_type: getUrlVars()["record_type"],
+			get_original: get_original ? 1 : 0,
+			is_ajax: 1
+		};
+		var initialize_row_selects = function($row) {
+			$row.find(".select2-container").remove();
+			$row.find("select.select2-hidden-accessible")
+				.removeClass("select2-hidden-accessible")
+				.removeAttr("data-select2-id aria-hidden tabindex");
+			$row.find("select").select2({
+				minimumResultsForSearch: 10
+			});
+			$row.find("select.record-type").select2({
+				width: "80px"
+			});
+		};
+
+		$.ajax({
+			type: "POST",
+			url: "fm-modules/' . $module_name . '/ajax/addFormElements.php",
+			data: form_data,
+			success: function(response)
+			{
+				if (response.indexOf("force_logout") >= 0 || response.indexOf("login_form") >= 0) {
+					doLogout();
+					return false;
+				}
+				if (!get_original) {
+					var $replacement_row = $(response)
+						.data("original-html", original_html)
+						.replaceAll($row_element);
+					initialize_row_selects($replacement_row);
+				} else {
+					var $response_row = $(response);
+					var $countdown = $("<span class=\"countdown\" aria-label=\"10 seconds remaining\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><text x=\"12\" y=\"12\">10</text></svg></span>");
+					var countdown = 10;
+					var countdown_timer = setInterval(function() {
+						countdown--;
+						if (countdown > 0) {
+							$countdown.find("text").text(countdown);
+							$countdown.attr("aria-label", countdown + " seconds remaining");
+						} else {
+							clearInterval(countdown_timer);
+						}
+					}, 1000);
+					var $dismiss = $("<button type=\"button\" class=\"overwrite-dismiss\" aria-label=\"Show original row\" title=\"Show original row\"><i class=\"fa fa-times\" aria-hidden=\"true\"></i></button>");
+					var restoring = false;
+					var position_dismiss = function() {
+						var row_rect = $response_row[0].getBoundingClientRect();
+						$dismiss.css({
+							top: row_rect.top,
+							left: row_rect.right
+						});
+					};
+					var restore_row = function() {
+						if (restoring) {
+							return;
+						}
+						restoring = true;
+						clearInterval(countdown_timer);
+						$dismiss.remove();
+						$(window).off("scroll.overwritePreview resize.overwritePreview", position_dismiss);
+						$response_row.closest(".overflow-container").off("scroll.overwritePreview", position_dismiss);
+						$response_row.stop(true, true).fadeTo(200, 0, function() {
+							var $original_row = $(original_html).css("opacity", 0);
+							$response_row.replaceWith($original_row);
+							initialize_row_selects($original_row);
+							$original_row.fadeTo(200, 1, function() {
+							});
+						});
+					};
+					$dismiss.on("click", restore_row);
+					$response_row.addClass("overwrite-preview-row");
+					$response_row.find(".column-actions").empty().append($countdown);
+					$row_element.replaceWith($response_row);
+					$dismiss.appendTo("body");
+					position_dismiss();
+					$(window).on("scroll.overwritePreview resize.overwritePreview", position_dismiss);
+					$response_row.closest(".overflow-container").on("scroll.overwritePreview", position_dismiss);
+					$response_row.delay(10000).queue(restore_row);
+					initialize_row_selects($response_row);
+				}
+			}
+		});
+
+		return false;
+	});
+
 	/* Cancel record changes */
 	$("#zone-records-form").delegate(".inline-record-cancel", "click tap", function() {
-		var $row_element = $(this).parents("tr");
+		var $row_element  = $(this).parents("tr");
+		var original_html = $row_element[0].outerHTML;
+
 		if ($row_element.hasClass("new-record")) {
 			$row_element.css({"background-color":"#D98085"});
 			$row_element.fadeOut("slow", function() {
 				$row_element.remove();
 			});
+		} else if ($row_element.hasClass("overwrite-record")) {
+			$row_element.replaceWith($row_element.data("original-html"));
 		} else {
-			/* Revert changes */
-			$(this).parent().parent().find("input[type=checkbox]").prop("checked", false);
-
-			var $this_row_inputs = $(this).parents("tr").find("input, select");
-			$this_row_inputs.each(function() {
-				if ($(this).is("select")) {
-					$(this).val($(this).find("option[selected]").val());
-					$(this).trigger("change");
-				} else if ($(this).is("input[type=\"checkbox\"]")) {
-					$(this).prop("checked", this.defaultChecked);
-				} else {
-					$(this).val(this.defaultValue);
+			var original_html = $row_element.data("original-html");
+			if (original_html !== undefined) {
+				var $original_row = $(original_html);
+				var $original_value_group = $original_row.find("div.record-value-group").first();
+				var $value_group = $row_element.find("div.record-value-group").first();
+				if ($original_value_group.length && $value_group.length) {
+					$original_value_group.find(".select2-container").remove();
+					$original_value_group.find("select.select2-hidden-accessible")
+						.removeClass("select2-hidden-accessible")
+						.removeAttr("data-select2-id aria-hidden tabindex");
+					$value_group.html($original_value_group.html());
 				}
-				$(this).removeClass("validate-error");
-			});
+
+				$original_row.find("input, select, textarea").each(function() {
+					var field_name = this.name;
+					var $field = $row_element.find("input, select, textarea").filter(function() {
+						return this.name === field_name;
+					}).first();
+					if (!$field.length) {
+						return;
+					}
+					if ($(this).is(":checkbox, :radio")) {
+						$field.prop("checked", this.checked);
+					} else {
+						$field.val($(this).val());
+					}
+					$field.removeClass("validate-error");
+					if ($field.is("select")) {
+						$field.trigger("change.select2");
+					}
+				});
+
+				$value_group.find("select").select2({
+					minimumResultsForSearch: 10
+				});
+				$row_element.find("select.record-type").select2({
+					width: "80px"
+				});
+			}
 			$row_element.removeClass("record-changed build attention notice");
 			$(this).parent().hide();
 			$row_element.find("input[id^=\'record_delete_\']").parent().show();
@@ -966,6 +1117,14 @@ $(document).ready(function() {
 		}
 	});
 
+	/* Submit form on file upload */
+	$("#manage_item_contents").delegate("#import-file", "change", function() {
+		$("#manage_item_contents")
+			.find("input[type=submit].primary:not(.follow-action)")
+			.first()
+			.trigger("click");
+	});
+    
 });
 
 function displayOptionPlaceholder(option_value) {

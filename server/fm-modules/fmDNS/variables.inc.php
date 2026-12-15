@@ -31,7 +31,7 @@ if (!@is_array($__FM_CONFIG)) $__FM_CONFIG = array();
 
 /** Module Information */
 $__FM_CONFIG['fmDNS'] = array(
-		'version'							=> '7.4.7',
+		'version'							=> '7.5.0',
 		'client_version'					=> '7.4.5',
 		'description'						=> __('Easily manage one or more ISC BIND servers through a web interface. No more editing configuration and zone files manually.', 'fmDNS'),
 		'prefix'							=> 'dns_',
@@ -176,6 +176,11 @@ $__FM_CONFIG['fmDNS']['default']['options'] = @array(
 		'zone_sort_hierarchical' => array(
 				'description' => array(__('Sort Zone Names Hierarchically'), __('Sort zone names with a hierarchy to group sub-zones together. For example:') . "
 								<pre>domain.com\nbar.domain.com\nfoo.bar.domain.com</pre>"),
+				'default_value' => 'no',
+				'type' => 'checkbox'),
+		'zone_sort_rr_by_ip' => array(
+				'description' => array(__('Sort Zone File Content by IP Address'), __('Zone file content on the DNS servers will be sorted by IP address instead of name. For example:') . "
+								<pre>b.domain.com  IN  A  192.0.2.1\na.domain.com  IN  A  192.0.2.2\nc.domain.com  IN  A  192.0.2.3</pre>"),
 				'default_value' => 'no',
 				'type' => 'checkbox'),
 		'dnssec_expiry' => array(

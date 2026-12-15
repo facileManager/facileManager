@@ -770,14 +770,14 @@ class fm_dns_zones {
 
 			$checkbox = (currentUserCan('reload_zones', $_SESSION['module'])) ? '<td></td>' : null;
 
-			$soa_count = getSOACount($row->domain_id);
-			$ns_count = getNSCount($row->domain_id);
+			$soa_count = (in_array($row->domain_type, ['primary', 'redirect'])) ? getSOACount($row->domain_id) : false;
+			$ns_count = (in_array($row->domain_type, ['primary', 'redirect'])) ? getNSCount($row->domain_id) : false;
 			$reload_allowed = $server_reload_allowed ? reloadAllowed($row->domain_id) : false;
-			if (!$soa_count && $row->domain_type == 'primary') {
+			if (!$soa_count && in_array($row->domain_type, ['primary', 'redirect'])) {
 				$response = __('The SOA record still needs to be created for this zone');
 				$classes[] = 'attention';
 			}
-			if (!$ns_count && $row->domain_type == 'primary' && !$response) {
+			if (!$ns_count && in_array($row->domain_type, ['primary', 'redirect']) && !$response) {
 				$response = __('One or more NS records still needs to be created for this zone');
 				$classes[] = 'attention';
 			}
@@ -840,12 +840,12 @@ class fm_dns_zones {
 
 			$edit_status = null;
 
-			if (!$soa_count && $row->domain_type == 'primary' && currentUserCan('manage_zones', $_SESSION['module'])) $type = 'SOA';
-			elseif (!$ns_count && $row->domain_type == 'primary' && currentUserCan('manage_zones', $_SESSION['module'])) $type = 'NS';
+			if (!$soa_count && in_array($row->domain_type, ['primary', 'redirect']) && currentUserCan('manage_zones', $_SESSION['module'])) $type = 'SOA';
+			elseif (!$ns_count && in_array($row->domain_type, ['primary', 'redirect']) && currentUserCan('manage_zones', $_SESSION['module'])) $type = 'NS';
 			else {
 				$type = 'ALL';
 			}
-			if ($soa_count && $ns_count && $row->domain_type == 'primary') {
+			if ($soa_count && $ns_count && in_array($row->domain_type, ['primary', 'redirect'])) {
 				$edit_status = '<a href="preview.php" onclick="javascript:void window.open(\'preview.php?server_serial_no=-1&config=zone&domain_id=' . $row->domain_id . '\',\'1356124444538\',\'' . $__FM_CONFIG['default']['popup']['dimensions'] . ',toolbar=0,menubar=0,location=0,status=0,scrollbars=1,resizable=1,left=0,top=0\');return false;">' . $__FM_CONFIG['icons']['preview'] . '</a>';
 			}
 			if (currentUserCan('manage_zones', $_SESSION['module']) && $zone_access_allowed) {
@@ -858,17 +858,17 @@ class fm_dns_zones {
 				$type .= '&load=zone';
 			}
 			$domain_name = displayFriendlyDomainName($row->domain_name);
-			$edit_name = ($row->domain_type == 'primary') ? "<a href=\"zone-records.php?map={$map}&domain_id={$row->domain_id}&record_type=$type\" title=\"" . __('Edit zone records') . "\">$domain_name</a>" : $domain_name;
+			$edit_name = (in_array($row->domain_type, ['primary', 'redirect'])) ? "<a href=\"zone-records.php?map={$map}&domain_id={$row->domain_id}&record_type=$type\" title=\"" . __('Edit zone records') . "\">$domain_name</a>" : $domain_name;
 			$domain_view = $this->IDs2Name($row->domain_view, 'view');
 
 			$record_count = '';
-			if ($row->domain_type == 'primary') {
+			if (in_array($row->domain_type, ['primary', 'redirect'])) {
 				$query = "SELECT COUNT(*) record_count FROM fm_{$__FM_CONFIG[$_SESSION['module']]['prefix']}records WHERE account_id={$_SESSION['user']['account_id']} AND domain_id={$row->domain_id} AND record_status!='deleted'";
 				$fmdb->query($query);
 				$record_count = formatNumber($fmdb->last_result[0]->record_count);
 			}
 
-			if (in_array($row->domain_type, array('primary', 'secondary')) && (currentUserCan(array('manage_zones', 'view_all'), $_SESSION['module']) || $zone_access_allowed)) {
+			if (in_array($row->domain_type, ['primary', 'secondary', 'redirect']) && (currentUserCan(array('manage_zones', 'view_all'), $_SESSION['module']) || $zone_access_allowed)) {
 				$icons[] = sprintf('<a href="config-options.php?domain_id=%d" class="tooltip-bottom mini-icon" data-tooltip="%s"><i class="mini-icon fa fa-sliders" aria-hidden="true"></i></a>', $row->domain_id, __('Configure Additional Options'));
 			}
 
@@ -1948,6 +1948,12 @@ HTML;
 		/** Empty domain names are not allowed */
 		if (empty($post['domain_name'])) return __('No zone name defined.');
 		
+		/** Redirect zones */
+		if (strtolower($post['domain_type']) == 'redirect') {
+			/** Name can only be . */
+			if ($post['domain_name'] != '.') return __('Redirect zones must be called "."');
+		}
+
 		/** Reverse zones should have form of x.x.x.in-addr.arpa */
 		if ($post['domain_mapping'] == 'reverse') {
 			$post['domain_name'] = $this->setReverseZoneName($post['domain_name']);

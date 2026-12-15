@@ -2304,6 +2304,22 @@ a.subelement_edit img {
 	white-space: nowrap;
 }
 
+label.checkbox-image-swap input[type=checkbox]:checked ~.checked {
+	display: inline-block;
+}
+label.checkbox-image-swap input[type=checkbox],
+label.checkbox-image-swap .checked,
+label.checkbox-image-swap input[type=checkbox]:checked ~.unchecked {
+	display: none;
+}
+label.checkbox-image-swap i.checked.negative {
+	color: var(--icon-delete);
+}
+label.checked i,
+label.checkbox-image-swap i.unchecked.positive {
+	color: var(--icon-secure);
+}
+
 .tooltip-copy {
 	position: relative;
 	display: inline-block;
