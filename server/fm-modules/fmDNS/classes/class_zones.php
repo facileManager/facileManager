@@ -1058,7 +1058,7 @@ HTML;
 		}
 		if ($domain_type == 'forward') {
 			$forwarders_show = 'block';
-			$domain_forward_servers = str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($domain_id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='forwarders'")), ';'));
+			$domain_forward_servers = ($domain_template_id) ? '' : str_replace(';', "\n", rtrim(str_replace(' ', '', getNameFromID($domain_id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='forwarders'")), ';'));
 			$domain_forward = getNameFromID($domain_id, 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'config', 'cfg_', 'domain_id', 'cfg_data', null, "AND cfg_name='forward'");
 			$available_acls = $fm_dns_acls->buildACLJSON($domain_forward_servers, 0, 'none');
 		} elseif (in_array($domain_type, array('secondary', 'stub'))) {
