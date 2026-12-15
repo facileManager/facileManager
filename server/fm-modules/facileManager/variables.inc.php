@@ -119,6 +119,16 @@ $__FM_CONFIG['default']['theme']                 = 'Ocean';
 $__FM_CONFIG['default']['popup']['dimensions']   = 'width=700,height=800';
 $__FM_CONFIG['default']['password_reset_expiry'] = '15 minutes';
 
+/** User options */
+$__FM_CONFIG['user']['prefs'][$fm_name] = [
+		'default_record_limit' => [
+				'description' => [__('Default Record Limit'), __('Set the default number of records to display per page.')],
+				'default_value' => $__FM_CONFIG['limit']['records'][0],
+				'type' => 'select',
+				'options' => $__FM_CONFIG['limit']['records']
+			]
+		];
+
 /** Webserver Runas */
 if (function_exists('posix_getpwuid')) {
 	$__FM_CONFIG['webserver']['user_info'] = posix_getpwuid(posix_geteuid());

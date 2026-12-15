@@ -375,7 +375,7 @@ class fm_users {
 
 		$sql_edit = '';
 		
-		$exclude = array_merge($global_form_field_excludes, array('user_id', 'cpassword', 'user_password', 'user_caps', 'process_user_caps', 'type', 'user_2fa_recovery_code'));
+		$exclude = array_merge($global_form_field_excludes, array('user_id', 'cpassword', 'user_password', 'user_caps', 'process_user_caps', 'type', 'user_2fa_recovery_code', 'user_prefs'));
 
 		foreach ($post as $key => $data) {
 			if (!in_array($key, $exclude)) {
@@ -418,6 +418,11 @@ class fm_users {
 		
 		if ($fmdb->sql_errors) {
 			return formatError(_('Could not update the user because a database error occurred.'), 'sql');
+		}
+
+		/** Set the user's preferences */
+		if (isset($post['user_prefs'])) {
+			$this->setUserPrefs($post['user_id'], $post['user_prefs']);
 		}
 
 		/** Set theme */
@@ -781,7 +786,7 @@ HTML;
 		$disabled = (isset($_GET['id']) && $_SESSION['user']['id'] == $_GET['id']) ? 'disabled' : null;
 		$button_disabled = null;
 		$user_email = $user_default_module = $user_theme = $user_theme_mode = $user_2fa_method = null;
-		$hidden = $user_perm_form = $user_2fa_form = $return_form_rows = null;
+		$hidden = $user_perm_form = $user_2fa_form = $return_form_rows = $user_prefs_form = null;
 		$user_force_pwd_change = $user_template_only = null;
 		$group_name = $group_comment = $user_group = null;
 		
@@ -953,6 +958,22 @@ HTML;
 			</div>
 		</div>
 ', _('Two-Factor Authentication'), $require_2fa_note, $user_2fa_form);
+		}
+
+		
+		if (in_array('user_preferences', $form_bits) && $user_id == $_SESSION['user']['id']) {
+			global $fm_module_settings;
+			$user_prefs_form = $fm_module_settings->printUserPrefsForm();
+			
+			$user_prefs_form = sprintf('
+		<div id="tab" class="user_prefs">
+			<input type="radio" name="tab-group-1" id="tab-4" />
+			<label for="tab-4">%s</label>
+			<div id="tab-content">
+				%s
+			</div>
+		</div>
+', _('Preferences'), $user_prefs_form);
 		}
 
 		if (in_array('user_module', $form_bits)) {
@@ -1170,7 +1191,9 @@ PERM;
 			</div>
 		</div>
 		' . $user_perm_form
-		. $user_2fa_form . '
+		. $user_2fa_form
+		. $user_prefs_form
+		. '
 	</div>
 		' . $popup_footer . '
 		</form>
@@ -1182,6 +1205,9 @@ PERM;
 				});
 				$("select.wide_select").select2({
 					width: "300px",
+					minimumResultsForSearch: -1
+				});
+				$("select").select2({
 					minimumResultsForSearch: -1
 				});
 				$("#user_group").trigger("change");
@@ -1636,6 +1662,42 @@ PERM;
 		addLogEntry(sprintf(_("Renewed lifetime for API key '%s'."), $key_token), $fm_name);
 
 		return true;
+	}
+
+	
+	/**
+	 * Saves the user preferences
+	 * 
+	 * @since 6.1.0
+	 * @package facileManager
+	 * 
+	 * @param int $user_id User ID
+	 * @param array $user_prefs User preferences array
+	 * @return string
+	 */
+	function setUserPrefs($user_id, $user_prefs) {
+		global $__FM_CONFIG, $fm_name;
+
+		if ($user_id == $_SESSION['user']['id']) {
+			foreach ($user_prefs as $module_name => $prefs_array) {
+				if ($module_name == $fm_name || in_array($module_name, getAvailableModules())) {
+					foreach ($prefs_array as $option => $value) {
+						setOption($option, $value, 'auto', true, $_SESSION['user']['account_id'], $module_name, $user_id);
+					}
+				}
+			}
+			addLogEntry(_('Edited user preferences.'), $fm_name);
+			if (isset($__FM_CONFIG['user']['prefs'][$fm_name]['default_record_limit'])) {
+				session_start();
+				$_SESSION['user']['record_count'] = $user_prefs[$fm_name]['default_record_limit'];
+				session_write_close();
+			}
+		} else {
+			// Unauth if user_id is not the current user
+			returnUnAuth('text');
+		}
+
+		return _('Success');
 	}
 }
 

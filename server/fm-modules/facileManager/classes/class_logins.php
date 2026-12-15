@@ -492,7 +492,7 @@ This link expires in %s.',
 	 * @return null
 	 */
 	function setSession($user) {
-		global $fm_name;
+		global $__FM_CONFIG, $fm_name;
 		
 		@session_start();
 		session_regenerate_id(true);
@@ -506,6 +506,12 @@ This link expires in %s.',
 		$_SESSION['user']['theme'] = $user->user_theme;
 		$_SESSION['user']['theme_mode'] = $user->user_theme_mode;
 		$_SESSION['user']['ipaddr'] = isset($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : $_SERVER['REMOTE_ADDR'];
+		// Set default record limit based on user preference
+		$user_pref['default_record_limit'] = getOption('default_record_limit', $user->account_id, $fm_name, $user->user_id);
+		if (!$user_pref['default_record_limit']) {
+			$user_pref['default_record_limit'] = $__FM_CONFIG['user']['prefs'][$fm_name]['default_record_limit']['default_value'];
+		}
+		$_SESSION['user']['record_count'] = $user_pref['default_record_limit'];
 		
 		/** Upgrade compatibility */
 		if (getOption('fm_db_version') < 32) $_SESSION['user']['fm_perms'] = $user->user_perms;

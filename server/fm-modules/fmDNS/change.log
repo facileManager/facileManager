@@ -11,6 +11,7 @@
            replace the content of a skipped record inline.
 * Server - [improvement] Skipped records that are replaced inline can show temporarily show the original record.
 * Server - [improvement] The record type of existing records can now be changed without having to recreate it.
+* Server - [improvement] Added support for user preferences to be set. (Issue #767)
 * Server - [bug] Fixed CSS styling of long read-only text in record values.
 
 7.4.7 (2026-09-23)

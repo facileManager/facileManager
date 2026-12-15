@@ -146,6 +146,43 @@ FORM;
 
 		return $return_form;
 	}
+	
+	
+	/**
+	 * Displays the form to modify useroptions
+	 *
+	 * @since 6.1.0
+	 * @package facileManager
+	 *
+	 * @return string
+	 */
+	function printUserPrefsForm() {
+		global $fm_name, $fmdb, $__FM_CONFIG;
+
+		$return_form = '';
+		
+		$query = "SELECT * FROM fm_options WHERE account_id={$_SESSION['user']['account_id']} AND user_id={$_SESSION['user']['id']} ORDER BY module_name ASC, option_id ASC";
+		$result = $fmdb->get_results($query);
+		
+		if ($fmdb->num_rows) {
+			for ($i=0; $i<$fmdb->num_rows; $i++) {
+				$module_name = $result[$i]->module_name ? $result[$i]->module_name : $fm_name;
+				$saved_options[$module_name][$result[$i]->option_name] = unserialize($result[$i]->option_value);
+			}
+		} else {
+			$saved_options = [];
+		}
+		
+		foreach ($__FM_CONFIG['user']['prefs'] as $module_name => $module_options) {
+			if (array_key_exists($module_name, $__FM_CONFIG['user']['prefs'])) {
+				$return_form .= @buildSettingsForm((array) $saved_options[$module_name], $__FM_CONFIG['user']['prefs'][$module_name], 'modal', $module_name);
+			} else {
+				unset($saved_options[$module_name]);
+			}
+		}
+		
+		return $return_form;
+	}
 
 }
 

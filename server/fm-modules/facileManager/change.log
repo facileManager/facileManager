@@ -2,6 +2,7 @@
 ==================
 * Server - [improvement] Added support for API key lifetime with conditional renewals.
 * Server - [improvement] Added bulk actions to users, groups, and API keys.
+* Server - [improvement] Added support for user preferences to be set per module.
 * Server - [bug] Fixed visibility of API and 2FA settings when authentication is disabled.
 
 6.0.10 (2026-10-04)

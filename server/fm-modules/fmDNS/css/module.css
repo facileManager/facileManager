@@ -261,7 +261,7 @@ div.record-value-group p.record-sub-value {
 	font-size: 11px;
     white-space: nowrap;
 }
-div.record-value-group > div:not(:nth-child(1)) {
+div.record-value-group:not(.flex) > div:not(:nth-child(1)) {
 	margin-top: 5px;
 }
 .display_results > tbody > tr > td input.input-long-wide,
