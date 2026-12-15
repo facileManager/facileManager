@@ -1213,9 +1213,9 @@ HTML;
 			if ($k == 'record_type') $v = $record_type;
 			$uri[] = sprintf('%s=%s', $k, $v);
 		}
-		return sprintf('<a href="%s?%s">%s</s>',
+		return sprintf('<a href="%s?%s"%s</a>',
 			$GLOBALS['basename'], join('&', $uri),
-			($display_type == 'icon') ? sprintf('<a class="tooltip-bottom" data-tooltip="%s"><span class="icon"><i class="fa fa-anchor" aria-hidden="true"></i></span></a>', sprintf('View all %s records', $record_type)) : $record_type
+			($display_type == 'icon') ? sprintf(' class="tooltip-bottom" data-tooltip="%s"><span class="icon"><i class="fa fa-anchor" aria-hidden="true"></i></span>', sprintf(__('View all %s records'), $record_type)) : ">$record_type"
 		);
 	}
 	
