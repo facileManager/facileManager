@@ -104,7 +104,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 			unset($config);
 			
 			/** Debian-based systems */
-			if (isDebianSystem($server_os_distro)) {
+			if (isDebianBased($server_os_distro)) {
 				$data->files['/etc/network/if-pre-up.d/fmFirewall'] = "#!/bin/sh\n{$config_head}iptables-restore < $server_config_file\nexit 0";
 			}
 			if (is_array($files)) {

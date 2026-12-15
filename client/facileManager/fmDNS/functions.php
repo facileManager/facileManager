@@ -760,8 +760,8 @@ function enableURL() {
  * @return array
  */
 function moduleInstallApp($url, $data) {
-	$packages[] = (isDebianSystem($data['server_os_distro'])) ? 'bind9' : 'bind';
-	$services[] = (isDebianSystem($data['server_os_distro'])) ? 'bind9' : '';
+	$packages[] = (isDebianBased($data['server_os_distro'])) ? 'bind9' : 'bind';
+	$services[] = (isDebianBased($data['server_os_distro'])) ? 'bind9' : '';
 	
 	installApp($packages, $services);
 

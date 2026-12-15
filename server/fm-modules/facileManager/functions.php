@@ -149,7 +149,7 @@ function isUpgradeAvailable() {
  * @package facileManager
  */
 function isNewVersionAvailable($package, $version, $interval = 'schedule') {
-	$fm_site_url = 'http://www.facilemanager.com/check/';
+	$fm_site_url = 'https://www.facilemanager.com/check/';
 	
 	$data['package'] = $package;
 	$data['version'] = $version;
@@ -3239,7 +3239,7 @@ function userGroupCan($id, $capability, $module = 'facileManager', $extra_perm =
  * @param string $os OS to check
  * @return boolean
  */
-function isDebianSystem($os) {
+function isDebianBased($os) {
 	return ($os) ? in_array(strtolower($os), array('debian', 'ubuntu', 'fubuntu', 'raspbian', 'raspberry pi os')) : false;
 }
 

@@ -1714,7 +1714,7 @@ function installPackage($packages) {
  * @param string $os OS to check
  * @return boolean
  */
-function isDebianSystem($os) {
+function isDebianBased($os) {
 	return in_array(strtolower($os), array('debian', 'ubuntu', 'fubuntu', 'raspbian'));
 }
 

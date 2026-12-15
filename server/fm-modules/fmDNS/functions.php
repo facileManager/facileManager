@@ -574,7 +574,7 @@ function setDefaultOverrideOptions() {
 	global $fm_module_options;
 	
 	$config = '';
-	$server_os_distro = isDebianSystem($_POST['server_os_distro']) ? 'debian' : strtolower($_POST['server_os_distro']);
+	$server_os_distro = isDebianBased($_POST['server_os_distro']) ? 'debian' : strtolower($_POST['server_os_distro']);
 	
 	switch ($server_os_distro) {
 		case 'debian':
