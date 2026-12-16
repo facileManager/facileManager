@@ -2377,11 +2377,20 @@ HTML;
 	 * @return array
 	 */
 	function characterSplit($text, $limit = 255) {
-		$temp = explode("\n", wordwrap($text, $limit, "\n", true));
-		for ($i=0; $i<count($temp)-1; $i++) {
-			if (strlen($temp[$i]) < $limit) {
-				$temp[$i] .= ' ';
+		$temp = array();
+		foreach (explode("\n", $text) as $line) {
+			while (strlen($line) > $limit) {
+				$chunk = substr($line, 0, $limit);
+				$space = strrpos($chunk, ' ');
+				if ($space !== false && $space > 0) {
+					$chunk = substr($line, 0, $space + 1);
+					$line = substr($line, $space + 1);
+				} else {
+					$line = substr($line, $limit);
+				}
+				$temp[] = $chunk;
 			}
+			$temp[] = $line;
 		}
 		
 		return $temp;

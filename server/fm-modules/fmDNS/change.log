@@ -23,6 +23,7 @@
 * Server - [bug] Fixed database upgrade SQL statement introduced in v6.0.1. (Issue #765)
 * Server - [bug] Fixed an issue where elements could be disabled or deleted when still referenced.
 * Server - [bug] Fixed the formatting of some error messages.
+* Server - [bug] Fixed the character split for long record values. (Issue #761)
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 7.4.7 (2026-09-23)
