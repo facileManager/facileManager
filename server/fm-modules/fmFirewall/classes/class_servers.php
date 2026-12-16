@@ -102,7 +102,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		$module = (isset($post['module_name'])) ? $post['module_name'] : $_SESSION['module'];
 
 		/** Get a valid and unique serial number */
-		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? $post['server_serial_no'] : generateSerialNo($module);
+		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? intval($post['server_serial_no']) : generateSerialNo($module);
 
 		$sql_insert = "REPLACE INTO `fm_{$__FM_CONFIG[$_SESSION['module']]['prefix']}servers`";
 		$sql_fields = '(';
@@ -111,6 +111,16 @@ class fm_module_servers extends fm_shared_module_servers {
 		$post['account_id'] = $_SESSION['user']['account_id'];
 		
 		$exclude = array_merge($global_form_field_excludes, array('server_id'));
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type',
+				'server_version', 'server_config_file', `server_interfaces`, 'server_os',
+				'server_os_distro', 'server_client_version', 'server_serial_no'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
+		}
 
 		$log_message = __("Added server with the following") . ":\n";
 		$logging_excluded_fields = array('account_id');
@@ -194,6 +204,16 @@ class fm_module_servers extends fm_shared_module_servers {
 		if (!is_array($post)) return $post;
 		
 		$exclude = array_merge($global_form_field_excludes, array('server_id'));
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type',
+				'server_version', 'server_config_file', `server_interfaces`, 'server_os',
+				'server_os_distro', 'server_client_version', 'server_serial_no'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
+		}
 
 		$sql_edit = '';
 		$old_name = getNameFromID($post['server_id'], 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_id', 'server_name');

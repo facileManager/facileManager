@@ -113,7 +113,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		$module = (isset($post['module_name'])) ? $post['module_name'] : $_SESSION['module'];
 		
 		/** Get a valid and unique serial number */
-		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? $post['server_serial_no'] : generateSerialNo($module);
+		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? intval($post['server_serial_no']) : generateSerialNo($module);
 
 		/** Validate entries */
 		$post = $this->validatePost($post);
@@ -129,6 +129,17 @@ class fm_module_servers extends fm_shared_module_servers {
 			'transfers', 'transfer-format');
 		
 		$exclude = array_merge($global_form_field_excludes, array('server_id', 'group_id', 'sub_type'), $config_opts);
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type','server_version',
+				'server_run_as_predefined', 'server_run_as', 'server_config_file',
+				'server_root_dir', 'server_zones_dir', 'server_chroot_dir', 'server_os',
+				'server_os_distro', 'server_client_version'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
+		}
 
 		$log_message = __("Added server with the following") . ":\n";
 
@@ -288,6 +299,17 @@ class fm_module_servers extends fm_shared_module_servers {
 		if (!in_array($post['server_run_as_predefined'], enumMYSQLSelect('fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'servers', 'server_run_as_predefined'))) {
 			$post['server_run_as'] = $post['server_run_as_predefined'];
 			$post['server_run_as_predefined'] = 'as defined:';
+		}
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type','server_version',
+				'server_run_as_predefined', 'server_run_as', 'server_config_file',
+				'server_root_dir', 'server_zones_dir', 'server_chroot_dir', 'server_os',
+				'server_os_distro', 'server_client_version'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
 		}
 
 		$old_name = getNameFromID($post['server_id'], 'fm_' . $__FM_CONFIG['fmDNS']['prefix'] . 'servers', 'server_', 'server_id', 'server_name');

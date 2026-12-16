@@ -101,7 +101,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		$module = (isset($post['module_name'])) ? $post['module_name'] : $_SESSION['module'];
 
 		/** Get a valid and unique serial number */
-		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? $post['server_serial_no'] : generateSerialNo($module);
+		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? intval($post['server_serial_no']) : generateSerialNo($module);
 
 		$sql_insert = "REPLACE INTO `fm_{$__FM_CONFIG[$_SESSION['module']]['prefix']}servers`";
 		$sql_fields = '(';

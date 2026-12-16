@@ -135,6 +135,16 @@ class fm_module_servers extends fm_shared_module_servers {
 			$post['account_id'] = $_SESSION['user']['account_id'];
 			
 			$exclude = array_merge($global_form_field_excludes, array('group_id', 'log_message_member_servers'));
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type', 'server_version',
+				'server_config_file', 'server_interfaces', 'server_wlan_interface', 'server_bridge_interface',
+				'server_wlan_driver', 'server_os', 'server_os_distro', 'server_client_version'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
+		}
 		
 			foreach ($post as $key => $data) {
 				if (!in_array($key, $exclude)) {
@@ -160,7 +170,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		}
 		
 		/** Get a valid and unique serial number */
-		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? $post['server_serial_no'] : generateSerialNo($module);
+		$post['server_serial_no'] = (isset($post['server_serial_no'])) ? intval($post['server_serial_no']) : generateSerialNo($module);
 
 		$sql_insert = "REPLACE INTO `fm_{$__FM_CONFIG[$_SESSION['module']]['prefix']}servers`";
 		$sql_fields = '(';
@@ -233,6 +243,16 @@ class fm_module_servers extends fm_shared_module_servers {
 		}
 
 		$exclude = array_merge($global_form_field_excludes, array('server_id'));
+
+		/** Limit the fields that a client can update */
+		if (isset($post['update_from_client'])) {
+			$allowed_fields = [
+				'server_name', 'server_serial_no', 'server_update_method', 'server_type', 'server_version',
+				'server_config_file', 'server_interfaces', 'server_wlan_interface', 'server_bridge_interface',
+				'server_wlan_driver', 'server_os', 'server_os_distro', 'server_client_version'
+			];
+			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
+		}
 
 		$old_name = getNameFromID($post['server_id'], 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_id', 'server_name');
 		$log_message = sprintf(__("Updated server '%s' to the following"), $old_name) . ":\n";
