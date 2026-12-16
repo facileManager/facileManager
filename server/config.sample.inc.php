@@ -29,4 +29,8 @@ $__FM_CONFIG['db']['name'] = 'facileManager';
 /** Skip webserver rewrite test (Use when behind a proxy) */
 // define('FM_NO_REWRITE_TEST', true);
 
+/** Encryption key; keep stable and backed up */
+// Generate a random key with: php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
+// $__FM_CONFIG['encryption_key'] = 'replace-with-a-random-secret';
+
 require_once(ABSPATH . 'fm-modules/facileManager/functions.php');

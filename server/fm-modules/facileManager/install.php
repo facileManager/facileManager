@@ -126,8 +126,11 @@ function generateConfig() {
 	
 	$dbpass = str_replace("'", "\'", $dbpass);
 
+	$encryption_key = generateEncryptionKey();
+
 	if (isset($install_enable_ssl)) {
 		$ssl_config = <<<CFG
+
 /** Database SSL connection settings (optional) */
 \$__FM_CONFIG['db']['key'] = '{$ssl['key']}';
 \$__FM_CONFIG['db']['cert'] = '{$ssl['cert']}';
@@ -155,8 +158,10 @@ CFG;
 \$__FM_CONFIG['db']['user'] = '$dbuser';
 \$__FM_CONFIG['db']['pass'] = '$dbpass';
 \$__FM_CONFIG['db']['name'] = '$dbname';
-
 $ssl_config
+/** Do not edit below this line */
+\$__FM_CONFIG['encryption_key'] = '$encryption_key';
+
 require_once(ABSPATH . 'fm-modules/facileManager/functions.php');
 
 CFG;

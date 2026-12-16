@@ -52,14 +52,14 @@ function fmUpgrade($database) {
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
 	$success = ($GLOBALS['running_db_version'] < $fm_db_version) ? $upgrade_function($database) : true;
 
-	if ($success) {
+	if ($success === true) {
 		$success = upgradeConfig('fm_db_version', $fm_db_version);
 		setOption('version_check', array('timestamp' => 0, 'data' => null), 'update', true, 0, $fm_name);
 	} else {
 		$errors = true;
 	}
 	
-	list($rv, $content) = displayProgress(sprintf(_('Upgrading Core v%s Schema'), $fm_version), $success, 'display');
+	list($rv, $content) = displayProgress(sprintf(_('Upgrading Core v%s Schema'), $fm_version), $success, 'display', (is_string($success) ? $success : null));
 	
 	/** Upgrade any necessary modules */
 	include(ABSPATH . 'fm-modules/'. $fm_name . '/classes/class_tools.php');
@@ -1201,5 +1201,33 @@ function fmUpgrade_600($database) {
 
 	upgradeConfig('fm_db_version', 62, false);
 	
+	return $success;
+}
+
+function fmUpgrade_601($database) {
+	global $__FM_CONFIG, $fmdb;
+
+	/** Prereq */
+	if (!isset($__FM_CONFIG['encryption_key']) || empty($__FM_CONFIG['encryption_key'])) {
+		return sprintf(_('Encryption key is not set in the configuration. Please set %s in config.inc.php before proceeding with the upgrade.'), '$__FM_CONFIG[\'encryption_key\']');
+	}
+	$success = ($GLOBALS['running_db_version'] < 61) ? fmUpgrade_600($database) : true;
+
+	if ($success) {
+		$accounts = $fmdb->get_results("SELECT DISTINCT account_id FROM fm_options WHERE option_name='ssh_key_priv'");
+		if ($fmdb->sql_errors) return false;
+
+		if ($fmdb->num_rows) {
+			foreach ($accounts as $account) {
+				$ssh_key = getOption('ssh_key_priv', $account->account_id);
+				if ($ssh_key === false) return false;
+				setOption('ssh_key_priv', $ssh_key, 'update', false, $account->account_id);
+				if ($fmdb->sql_errors) return false;
+			}
+		}
+	}
+
+	upgradeConfig('fm_db_version', 63, false);
+
 	return $success;
 }

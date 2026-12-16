@@ -31,7 +31,7 @@ $fm_version = '6.0.10';
  *
  * @global int $fm_db_version
  */
-$fm_db_version = 62;
+$fm_db_version = 63;
 
 /**
  * Holds the required PHP version

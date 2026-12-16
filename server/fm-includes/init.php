@@ -63,7 +63,7 @@ function checkAppVersions($single_check = true) {
 	}
 
 	/** PHP Extensions */
-	$required_php_extensions = array('curl', 'posix', 'filter', 'json', 'mysqli');
+	$required_php_extensions = array('curl', 'posix', 'filter', 'json', 'mysqli', 'openssl');
 	if (!useMySQLi()) {
 		$required_php_extensions[] = 'mysql';
 	}
