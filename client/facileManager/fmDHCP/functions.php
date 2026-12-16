@@ -44,6 +44,7 @@ function printModuleHelp () {
   -l (dump|delete)            Specify what to do with the leases
                                 Examples: client.php -l dump
                                           client.php -l delete=10.1.1.100
+										  client.php -l delete=all
   -o (human|web)              Specify the output type (default: human)
                                 Example: client.php -l dump -o human
 

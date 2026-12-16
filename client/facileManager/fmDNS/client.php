@@ -66,14 +66,14 @@ if (!$invoke_api) {
 /** Get long options */
 for ($i=0; $i < count($argv); $i++) {
 	if (strpos($argv[$i], 'id=') !== false) {
-		$data['domain_id'] = substr($argv[$i], 3);
+		$data['domain_id'] = intval(substr($argv[$i], 3));
 	}
 	if ($argv[$i] == '-D') {
-		$domain = $argv[$i+1];
+		$domain = escapeshellarg($argv[$i+1]);
 		$i++;
 	}
 	if ($argv[$i] == '-f') {
-		$zonefile = $argv[$i+1];
+		$zonefile = escapeshellarg($argv[$i+1]);
 		$i++;
 	}
 

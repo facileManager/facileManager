@@ -1,9 +1,17 @@
 6.1.0 (2026-??-??)
 ==================
 * Server - [security] Fixed scenarios where unprivileged users could change profile fields that they should not have access to. (CVE 2026-XXXX)
+           (Found and reported by hothaot)
 * Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
+           (Found and reported by Tohoso)
 * Server - [security] Fixed scenarios where unauthenticated SQL injection and auth bypass were possible. (CVE 2026-XXXX)
+           (Found and reported by Tohoso)
 * Server - [security] Fixed scenarios where unauthenticated PHP file inclusion was possible. (CVE 2026-XXXX)
+           (Found and reported by Tohoso)
+* Server - [security] Fixed scenarios where unauthenticated disclosure of system SSH private key was possible. (CVE 2026-XXXX)
+           (Found and reported by Adam Palmer, CWA Security)
+* Server - [security] Fixed scenarios where unauthenticated command injection was possible. (CVE 2026-XXXX)
+           (Found and reported by Adam Palmer, CWA Security)
 * Server - [improvement] Added support for API key lifetime with conditional renewals.
 * Server - [improvement] Added bulk actions to users, groups, and API keys.
 * Server - [improvement] Added support for user preferences to be set per module.

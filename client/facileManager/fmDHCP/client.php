@@ -65,7 +65,12 @@ for ($i=0; $i < count($argv); $i++) {
 		$i++;
 	}
 	if ($argv[$i] == '-o') {
-		$output_type = $argv[$i+1];
+		if (in_array(strtolower($argv[$i+1]), array('human', 'web'))) {
+			$output_type = strtolower($argv[$i+1]);
+		} else {
+			echo fM("Invalid output type specified. Valid options are: human, web.\n");
+			exit(1);
+		}
 		$i++;
 	}
 }
@@ -77,6 +82,10 @@ if ($dump_leases && $delete_lease) {
 }
 if ($delete_lease && !$lease) {
 	echo fM("You must specify a lease (IP address) to delete.\n");
+	exit(1);
+}
+if ($delete_lease && $lease !== 'all' && filter_var($lease, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+	echo fM("The specified lease must be a valid IPv4 address or 'all'.\n");
 	exit(1);
 }
 
