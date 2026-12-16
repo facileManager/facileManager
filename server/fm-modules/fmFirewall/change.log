@@ -3,6 +3,7 @@
 * Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
 * Server - [security] Fixed scenarios where unauthenticated SQL injection via client POST parameters were possible. (CVE 2026-XXXX)
             (Found and reported by Adam Palmer, CWA Security)
+* Server - [security] Removed unused functions that could be exploited for SQL injection vulnerabilities. (Found and reported by Tohoso)
 
 3.4.1 (2025-09-06)
 ==================
