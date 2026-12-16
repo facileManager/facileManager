@@ -4,6 +4,8 @@
 * Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE 2026-XXXX)
 * Server - [security] Fixed scenarios where unauthenticated SQL injection and auth bypass were possible. (CVE 2026-XXXX)
 * Server - [security] Fixed scenarios where unauthenticated PHP file inclusion was possible. (CVE 2026-XXXX)
+* Server - [security] Fixed scenarios where unauthenticated command injection was possible. (CVE 2026-XXXX)
+           (Found and reported by Adam Palmer, CWA Security)
 
 6.0.10 (2026-10-04)
 ===================
