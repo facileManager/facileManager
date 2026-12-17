@@ -50,16 +50,16 @@ function processSetup() {
 	include_once(ABSPATH . 'fm-includes/fm-db.php');
 	$fmdb = new fmdb($dbuser, $dbpass, $dbname, $dbhost, 'silent connect');
 	if (!$fmdb->dbh) {
-		exit(sprintf('ERROR: %s', _('Could not connect to MySQL')));
+		exit(sprintf('<span>%s</span>', _('Could not connect to MySQL')) . "\n");
 	} else {
 		$db_selected = $fmdb->select($dbname, 'silent');
 		if ($fmdb->last_error && strpos($fmdb->last_error, 'Unknown database') === false) {
-			exit(sprintf('ERROR: %s', $fmdb->last_error));
+			exit(sprintf('<span>%s</span>', $fmdb->last_error));
 		}
 		if ($db_selected) {
 			$tables = $fmdb->query('SHOW TABLES FROM `' . $dbname . '`;');
 			if ($fmdb->num_rows) {
-				exit(sprintf('ERROR: %s<br />%s', _('Database already exists and contains one or more tables.'), _('Please choose a different name.')));
+				exit(sprintf('<span>%s<br />%s</span>', _('Database already exists and contains one or more tables.'), _('Please choose a different name.')));
 			}
 		}
 	}
@@ -186,13 +186,13 @@ function processAccountSetup($database) {
 
 	/** Ensure username and password are defined */
 	if (empty($user) || empty($pass)) {
-		exit(sprintf('ERROR: %s', _('Username and password cannot be empty.')));
+		exit(sprintf('<span>%s</span>', _('Username and password cannot be empty.')));
 	}
 	if ($cpass != $pass) {
-		exit(sprintf('ERROR: %s', _('Passwords do not match.')));
+		exit(sprintf('<span>%s</span>', _('Passwords do not match.')));
 	}
 	if ($passwd_check != $__FM_CONFIG['password_hint'][$GLOBALS['PWD_STRENGTH']][0]) {
-		exit(sprintf('ERROR: %s', _('Password does not meet the complexity requirements.')));
+		exit(sprintf('<span>%s</span>', _('Password does not meet the complexity requirements.')));
 	}
 	
 	$query = "INSERT INTO `$database`.fm_users (user_login, user_password, user_email, user_caps, user_ipaddr, user_status) VALUES('$user', '" . password_hash($pass, PASSWORD_DEFAULT) . "', '$email', '" . serialize(array($fm_name => array('do_everything' => 1))). "', '{$_SERVER['REMOTE_ADDR']}', 'active')";

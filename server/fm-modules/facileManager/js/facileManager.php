@@ -34,8 +34,10 @@ if (!isset($__FM_CONFIG)) {
 			data: $("#window").find("input").serialize() + "&" + $.param({task: "install_config_test"}),
 			success: function(response)
 			{
-				if (response.indexOf("ERROR") >=0) {
-					$("#message").prepend(response);
+				if (response.indexOf("<span>") >=0) {
+					$("#message").stop(true, true).html(response).fadeIn(200).delay(4000).fadeOut(200, function() {
+						$(this).html("");
+					});
 				} else if (response.indexOf("?step=") == 0) {
 					window.location = response;
 				} else if (response.indexOf("force_logout") >= 0 || response.indexOf("login_form") >= 0) {
