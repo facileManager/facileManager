@@ -23,6 +23,7 @@
 * Server - [bug] Fixed visibility of API and 2FA settings when authentication is disabled.
 * Server - [bug] Software checks no longer rely on http->https redirection for the initial request.
 * Server - [bug] Fixed disabled item tooltip display.
+* Server - [bug] Fixed installer error message formatting.
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 6.0.10 (2026-10-04)
