@@ -1232,14 +1232,100 @@ function getOption($option = null, $account_id = 0, $module_name = null, $user_i
 	$results = $fmdb->get_results($query);
 	
 	if ($fmdb->num_rows && !$fmdb->sql_errors) {
-		if (isSerialized($results[0]->option_value)) {
-			return unserialize($results[0]->option_value);
+		$option_value = $results[0]->option_value;
+		if ($option == 'ssh_key_priv') {
+			$option_value = decryptSSHKey($option_value);
+		}
+
+		if (isSerialized($option_value)) {
+			return unserialize($option_value);
 		}
 		
-		return $results[0]->option_value;
+		return $option_value;
 	}
 	
 	return false;
+}
+
+/**
+ * Generates an encryption key.
+ *
+ * @return string
+ */
+function generateEncryptionKey() {
+	return bin2hex(random_bytes(32));
+}
+
+/**
+ * Returns the encryption key used for SSH private key options.
+ *
+ * @return string
+ */
+function getSSHKeyEncryptionKey() {
+	global $__FM_CONFIG;
+
+	$secret = !empty($__FM_CONFIG['encryption_key']) ? $__FM_CONFIG['encryption_key'] : null;
+	if (!is_string($secret) || $secret === '') {
+		exit(noSSHDefined('encryption_key'));
+		// throw new RuntimeException('Configure $__FM_CONFIG[\'encryption_key\'] to encrypt SSH private keys.');
+	}
+
+	return hash('sha256', 'facileManager:ssh_key_priv:v1:' . $secret, true);
+}
+
+/**
+ * Encrypts an SSH private key option before it is stored.
+ *
+ * @param string $value Value to encrypt
+ * @return string
+ */
+function encryptSSHKey($value) {
+	if (!function_exists('openssl_encrypt')) {
+		throw new RuntimeException('OpenSSL is required to encrypt SSH private keys.');
+	}
+
+	$nonce = random_bytes(12);
+	$tag = '';
+	$ciphertext = openssl_encrypt($value, 'aes-256-gcm', getSSHKeyEncryptionKey(), OPENSSL_RAW_DATA, $nonce, $tag, 'facileManager:ssh_key_priv:v1', 16);
+	if ($ciphertext === false) {
+		throw new RuntimeException('Could not encrypt the SSH private key.');
+	}
+
+	return 'fmenc:v1:' . base64_encode($nonce . $tag . $ciphertext);
+}
+
+/**
+ * Decrypts an SSH private key option, while allowing legacy plaintext values.
+ *
+ * @param string $value Stored value
+ * @return string
+ */
+function decryptSSHKey($value) {
+	if (strpos($value, 'fmenc:v1:') !== 0) {
+		if (strpos($value, 'fmenc:') === 0) {
+			throw new RuntimeException('Unsupported SSH private key encryption format.');
+		}
+		return $value;
+	}
+
+	if (!function_exists('openssl_decrypt')) {
+		throw new RuntimeException('OpenSSL is required to decrypt SSH private keys.');
+	}
+
+	$payload = base64_decode(substr($value, 9), true);
+	if ($payload === false || strlen($payload) < 28) {
+		throw new RuntimeException('The stored SSH private key is invalid or corrupted.');
+	}
+
+	$nonce = substr($payload, 0, 12);
+	$tag = substr($payload, 12, 16);
+	$ciphertext = substr($payload, 28);
+	$plaintext = openssl_decrypt($ciphertext, 'aes-256-gcm', getSSHKeyEncryptionKey(), OPENSSL_RAW_DATA, $nonce, $tag, 'facileManager:ssh_key_priv:v1');
+	if ($plaintext === false) {
+		throw new RuntimeException('Could not decrypt the SSH private key; verify the configured encryption key.');
+	}
+
+	return $plaintext;
 }
 
 
@@ -1256,6 +1342,9 @@ function setOption($option = null, $value = null, $insert_update = 'auto', $auto
 		$value = isSerialized($value) ? $value : serialize($value);
 	};
 	$option = sanitize($option);
+	if ($option == 'ssh_key_priv') {
+		$value = encryptSSHKey($value);
+	}
 	
 	$module_sql = ($module_name) ? "AND module_name='$module_name'" : null;
 	$user_sql = ($user_id) ? "AND user_id=$user_id" : null;
@@ -3272,6 +3361,12 @@ function runRemoteCommand($host_array, $command, $format = 'silent', $port = 22,
 		$host_array = array($host_array);
 	}
 	
+	/** Get SSH user */
+	$ssh_user = getOption('ssh_user', $_SESSION['user']['account_id']);
+	if (!$ssh_user) {
+		return ($response == 'close') ? displayResponseClose(noSSHDefined('user')) : noSSHDefined('user');
+	}
+
 	/** Get SSH key */
 	$ssh_key = getOption('ssh_key_priv', $_SESSION['user']['account_id']);
 	if (!$ssh_key) {
@@ -3286,13 +3381,6 @@ function runRemoteCommand($host_array, $command, $format = 'silent', $port = 22,
 	}
 
 	@chmod($temp_ssh_key, 0400);
-
-	/** Get SSH user */
-	$ssh_user = getOption('ssh_user', $_SESSION['user']['account_id']);
-	if (!$ssh_user) {
-		if (file_exists($temp_ssh_key)) @unlink($temp_ssh_key);
-		return ($response == 'close') ? displayResponseClose(noSSHDefined('user')) : noSSHDefined('user');
-	}
 
 	/** Run remote command */
 	foreach ($host_array as $host) {
@@ -3889,6 +3977,9 @@ function noSSHDefined($type = 'user') {
 	}
 	if ($type == 'key') {
 		return sprintf(_('Failed: SSH key is not defined. You can generate a keypair in the <a href="%s">Settings</a>.'), getMenuURL(_('General')));
+	}
+	if ($type == 'encryption_key') {
+		return sprintf(_('Failed: Encryption key is not defined. Please set %s in config.inc.php.'), '$__FM_CONFIG[\'encryption_key\']');
 	}
 }
 

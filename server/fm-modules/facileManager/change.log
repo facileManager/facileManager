@@ -12,6 +12,10 @@
            (Found and reported by Adam Palmer, CWA Security)
 * Server - [security] Fixed scenarios where unauthenticated command injection was possible. (CVE 2026-XXXX)
            (Found and reported by Adam Palmer, CWA Security)
+* Server - [security] OpenSSL PHP module is now required.
+* Server - [security] Encryption key is now required in config.inc.php for upgrades to v6.1.0 and higher.
+           (View the docs or config.sample.inc.php for the new $__FM_CONFIG['encryption_key'] setting.)
+* Server - [security] The private SSH key is now stored encrypted at rest.
 * Server - [improvement] Added support for API key lifetime with conditional renewals.
 * Server - [improvement] Added bulk actions to users, groups, and API keys.
 * Server - [improvement] Added support for user preferences to be set per module.
