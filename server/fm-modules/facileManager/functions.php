@@ -185,7 +185,12 @@ function isNewVersionAvailable($package, $version, $interval = 'schedule') {
 		if (ini_get('allow_url_fopen')) {
 			$result = file_get_contents($fm_site_url . '?' . http_build_query($data));
 		} else {
-			$result = getPostData($fm_site_url . '?' . http_build_query($data), $data, 'get', array(CURLOPT_CONNECTTIMEOUT => 1));
+			$result = getPostData(
+				$fm_site_url . '?' . http_build_query($data),
+				$data,
+				'get',
+				[CURLOPT_CONNECTTIMEOUT => 1]
+			);
 		}
 		
 		if (isSerialized($result)) {
@@ -1018,6 +1023,8 @@ function getPostData($url, $data = null, $post = 'post', $options = array()) {
 	$defaults = array (
 		CURLOPT_HEADER => false,
 		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_FOLLOWLOCATION => true,
+		CURLOPT_MAXREDIRS => 5,
 		CURLOPT_FRESH_CONNECT => true,
 		CURLOPT_FORBID_REUSE => true,
 		CURLOPT_CONNECTTIMEOUT => 2,
@@ -1040,7 +1047,9 @@ function getPostData($url, $data = null, $post = 'post', $options = array()) {
 	$ch = curl_init();
 	curl_setopt_array($ch, ($options + $proxy + $defaults));
 	$result = curl_exec($ch);
-	curl_close($ch);
+	if (PHP_VERSION < 8.0) {
+		curl_close($ch);
+	}
 	return $result;
 }
 
