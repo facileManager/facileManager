@@ -20,6 +20,7 @@
 * Server - [improvement] Added bulk actions to users, groups, and API keys.
 * Server - [improvement] Added support for user preferences to be set per module.
 * Server - [improvement] Updated the menu padding.
+* Server - [improvement] Maintenance mode is now toggled via a button in the settings.
 * Server - [bug] Fixed visibility of API and 2FA settings when authentication is disabled.
 * Server - [bug] Software checks no longer rely on http->https redirection for the initial request.
 * Server - [bug] Curl requests that return a redirect will now follow the redirect to the new location. (Issue #764)
