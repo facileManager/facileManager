@@ -1,6 +1,7 @@
 6.0.? (2026-??-??)
 ==================
 * Server - [improvement] Updated the menu padding.
+* Server - [improvement] Maintenance mode is now toggled via a button in the settings.
 * Server - [bug] Fixed disabled item tooltip display.
 
 6.0.10 (2026-10-04)

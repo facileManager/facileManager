@@ -732,11 +732,19 @@ if (!isset($__FM_CONFIG)) {
 					if (mode_status == "disabled") {
 						$(".top-banner").slideUp();
 						$this.attr("rel", "active");
-						$this.html("' . addslashes($__FM_CONFIG['icons']['enable']) . '");
+						if ($this.hasClass("button")) {
+							$this.removeClass("green").addClass("alert").html("' . _('Enable') . '");
+						} else {
+							$this.html("' . addslashes($__FM_CONFIG['icons']['enable']) . '");
+						}
 					} else {
 						$(".top-banner").slideDown();
 						$this.attr("rel", "disabled");
-						$this.html("' . addslashes($__FM_CONFIG['icons']['disable']) . '");
+						if ($this.hasClass("button")) {
+							$this.removeClass("alert").addClass("green").html("' . _('Disable') . '");
+						} else {
+							$this.html("' . addslashes($__FM_CONFIG['icons']['disable']) . '");
+						}
 					}
 				} else {
 					$("#response").removeClass("static").html(response);

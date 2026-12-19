@@ -406,6 +406,17 @@ class fm_settings {
 				<div id="settings-section">
 					<div id="setting-row">
 						<div class="description">
+							<label for="maintenance_mode">' . _('Enable Maintenance Mode') . '</label>
+							<p>' . sprintf(_('This allows only users with Super Admin or Module Management privileges to authenticate.'), $fm_name) . '</p>
+						</div>
+						<div class="choices">
+							' . sprintf('<p><a name="toggle_maintenance_mode" id="toggle_maintenance_mode" class="toggle-maintenance-mode button %s" rel="%s">%s</a></p>', ($maintenance_mode ? '' : 'alert'), ($maintenance_mode ? _('disabled') : _('active')), ($maintenance_mode ? _('Disable') : _('Enable'))) . '
+						</div>
+					</div>
+				</div>
+				<div id="settings-section">
+					<div id="setting-row">
+						<div class="description">
 							<label for="auth_method">' . _('Authentication Method') . '</label>
 							<p><i>' . _('None') . '</i> - ' . _('Authentication will not be used and all users will have full access.') . '</p>
 							<p><i>' . _('Built-in Authentication') . '</i> - ' . sprintf(_('Users are authenticated against %s thus allowing them to have specific privileges within the application.'), $fm_name) . '</p>
@@ -921,17 +932,6 @@ class fm_settings {
 						<div class="choices">
 							<input name="sm_brand_img" id="sm_brand_img" type="text" value="' . $sm_brand_img . '" size="40" placeholder="path/to/image" />
 							' . $brand_img_upload . '
-						</div>
-					</div>
-				</div>
-				<div id="settings-section">
-					<div id="setting-row">
-						<div class="description">
-							<label for="maintenance_mode">' . _('Enable Maintenance Mode') . '</label>
-							<p>' . sprintf(_('This allows only users with Super Admin or Module Management privileges to authenticate.'), $fm_name) . '</p>
-						</div>
-						<div class="choices">
-							<input name="maintenance_mode" id="maintenance_mode" type="checkbox" value="1" ' . $maintenance_mode_checked . ' /><label for="maintenance_mode">' . _('Enable Maintenance Mode') . '</label>
 						</div>
 					</div>
 				</div>
