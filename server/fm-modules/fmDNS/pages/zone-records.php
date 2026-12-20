@@ -104,7 +104,14 @@ if ($current_user_can_manage_records && $zone_access_allowed) {
 		$addl_buttons[] = '<a href="preview.php" onclick="javascript:void window.open(\'preview.php?server_serial_no=-1&config=zone&domain_id=' . $domain_id . '\',\'1356124444538\',\'' . $__FM_CONFIG['default']['popup']['dimensions'] . ',toolbar=0,menubar=0,location=0,status=0,scrollbars=1,resizable=1,left=0,top=0\');return false;" class="button"><i class="fa fa-search" aria-hidden="true"></i>' . __('Preview') . '</a>';
 	}
 	$addl_buttons[] = sprintf('<a class="button import-records-form" /><i class="fa fa-upload" aria-hidden="true"></i>%s</a>' . "\n", __('Import'));
-} else $addl_buttons = null;
+}
+
+// Record value wrap toggle button
+$user_prefs['wrap_record_values'] = getOption('wrap_record_values', $_SESSION['user']['account_id'], $_SESSION['module'], $_SESSION['user']['id']);
+if (!$user_prefs['wrap_record_values']) {
+	$user_prefs['wrap_record_values'] = $__FM_CONFIG['user']['prefs'][$_SESSION['module']]['wrap_record_values']['default_value'];
+}
+$addl_buttons[] = sprintf('<a class="button tooltip-bottom toggle-record-value-wrap" data-tooltip="%s" /><i class="fa %s" aria-hidden="true"></i></a>' . "\n", __('Toggle record value wrap'), ($user_prefs['wrap_record_values'] == 'yes' ? 'fa-long-arrow-right' : 'fa-level-down fa-rotate-90'));
 
 echo printPageHeader(array('message' => $response, 'class' => $response_class), null, !in_array($record_type, array('SOA', 'CUSTOM')) && $current_user_can_manage_records && $zone_access_allowed, 'zone-records', null, 'noscroll', $addl_title_blocks);
 
