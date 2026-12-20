@@ -1,5 +1,5 @@
-7.5.0 (2026-??-??)
-==================
+7.5.0-beta1 (2026-??-??)
+========================
 * Server - [improvement] Added icon to server groups that have also-notify enabled.
 * Server - [improvement] Added a setting to sort zone file A records by IP address instead of by name. (Issue #734)
 * Server - [improvement] Added support for zone in-view option (automatically applied for BIND >= 9.10.0). (Issue #748)
