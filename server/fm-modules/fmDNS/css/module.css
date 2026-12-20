@@ -264,12 +264,6 @@ div.record-value-group p.record-sub-value {
 div.record-value-group:not(.flex) > div:not(:nth-child(1)) {
 	margin-top: 5px;
 }
-div.record-value-group.flex {
-	align-items: center;
-}
-div.record-value-group.flex > div {
-	padding-left: 0.5em;
-}
 .display_results > tbody > tr > td input.input-long-wide,
 .display_results > tbody > tr > td textarea {
 		width: 20em;

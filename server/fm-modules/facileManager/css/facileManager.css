@@ -859,8 +859,7 @@ h4 {
 
 .display_results td {
 	padding: 5px 6px;
-	/* max-width: 40em; */
-	white-space: nowrap;
+	max-width: 40em;
 }
 
 .display_results th {
