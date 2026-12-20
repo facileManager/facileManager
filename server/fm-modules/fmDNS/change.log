@@ -11,7 +11,8 @@
            replace the content of a skipped record inline.
 * Server - [improvement] Skipped records that are replaced inline can temporarily show the original record.
 * Server - [improvement] The record type of existing records can now be changed without having to recreate it.
-* Server - [improvement] Added support for user preferences to be set. (Issue #767)
+* Server - [improvement] Added a record value wrap toggle button to the zone-records page for immediate display change and
+           allow it to be set via the user profile preferences. (Issue #767)
 * Server - [bug] Fixed CSS styling of long read-only text in record values.
 * Server - [bug] Fixed PHP deprecation warning when editing forward type zones based on a template.
 * Server - [bug] Fixed database upgrade SQL statement introduced in v6.0.1. (Issue #765)

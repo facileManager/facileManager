@@ -32,7 +32,7 @@ class fm_dns_records {
 		$start = $_SESSION['user']['record_count'] * ($page - 1);
 		$end = $_SESSION['user']['record_count'] * $page > $fmdb->num_rows ? $fmdb->num_rows : $_SESSION['user']['record_count'] * $page;
 
-		$table_info = array('class' => 'display_results sortable');
+		$table_info = array('class' => 'display_results sortable nowrap');
 
 		$return = displayTableHeader($table_info, $this->getHeader(strtoupper($record_type)));
 		
@@ -758,7 +758,7 @@ class fm_dns_records {
 
 					if ($key == 'Value') {
 						if ($include == 'record-value-group-only') return $val;
-						$addl_class = ($user_pref['wrap_record_values'] != 'yes') ? ' flex' : null;
+						$addl_class = ($user_prefs[$_SESSION['module']]['wrap_record_values'] != 'yes') ? ' flex' : null;
 						$val = sprintf('<div class="record-value-group%s">%s</div>', $addl_class, $val);
 					}
 

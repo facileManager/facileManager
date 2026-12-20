@@ -1,7 +1,3 @@
-6.1.0-beta2 (2026-??-??)
-========================
-* Server - [bug] Fixed new installs incorrectly showing a failed response when enabling maintenance mode for the first time.
-
 6.1.0-beta1 (2026-12-19)
 ========================
 * Server - [security] OpenSSL PHP module is now required.
@@ -18,6 +14,7 @@
 * Server - [bug] Curl requests that return a redirect will now follow the redirect to the new location. (Issue #764)
 * Server - [bug] Fixed disabled item tooltip display.
 * Server - [bug] Fixed installer error message formatting.
+* Server - [bug] Fixed new installs incorrectly showing a failed response when enabling maintenance mode for the first time.
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 6.0.11 (2026-12-19)

@@ -1217,9 +1217,6 @@ function fmUpgrade_610b1($database) {
 	
 	$queries = [];
 	if ($success) {
-		if (!columnExists('fm_options', 'user_id')) {
-			$queries[] = "ALTER TABLE `fm_options` ADD `user_id` INT NOT NULL DEFAULT '0' AFTER `account_id`";
-		}
 		if (!columnExists('fm_keys', 'key_not_valid_before')) {
 			$queries[] = "ALTER TABLE `fm_keys` ADD `key_not_valid_before` INT NOT NULL DEFAULT '0' AFTER `key_secret`";
 		}

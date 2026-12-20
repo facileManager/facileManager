@@ -1099,6 +1099,18 @@ $(document).ready(function() {
 			.trigger("click");
 	});
     
+	$(".toggle-record-value-wrap").click(function() {
+		if ($(".record-value-group").hasClass("flex")) {
+			$(".record-value-group").removeClass("flex");
+			$(".record-value-group").parent().css("overflow-x", "");
+			$(this).children("i.fa").removeClass("fa-level-down fa-rotate-90").addClass("fa-long-arrow-right");
+		} else {
+			$(".record-value-group").addClass("flex");
+			$(".record-value-group").parent().css("overflow-x", "scroll");
+			$(this).children("i.fa").removeClass("fa-long-arrow-right").addClass("fa-level-down fa-rotate-90");
+		}
+	});
+
 });
 
 function displayOptionPlaceholder(option_value) {
