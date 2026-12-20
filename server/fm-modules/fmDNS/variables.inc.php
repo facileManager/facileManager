@@ -32,7 +32,7 @@ if (!@is_array($__FM_CONFIG)) $__FM_CONFIG = array();
 /** Module Information */
 $__FM_CONFIG['fmDNS'] = array(
 		'version'							=> '7.5.0',
-		'client_version'					=> '7.4.5',
+		'client_version'					=> '7.4.8',
 		'description'						=> __('Easily manage one or more ISC BIND servers through a web interface. No more editing configuration and zone files manually.', 'fmDNS'),
 		'prefix'							=> 'dns_',
 		'required_dns_version'				=> '9.3',

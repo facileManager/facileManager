@@ -29,7 +29,7 @@
  */
 
 /** Client version */
-$data['server_client_version'] = '0.9.3';
+$data['server_client_version'] = '0.9.5';
 
 error_reporting(0);
 
