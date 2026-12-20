@@ -104,6 +104,7 @@ if (file_exists(ABSPATH . 'config.inc.php')) {
 		}
 		$_POST = cleanAndTrimInputs($_POST);
 		$_REQUEST = cleanAndTrimInputs($_REQUEST);
+		$_GET = cleanAndTrimInputs($_GET);
 		if (isset($_SERVER['HTTP_AUTHKEY'])) {
 			$_SERVER['HTTP_AUTHKEY'] = sanitize($_SERVER['HTTP_AUTHKEY']);
 		}

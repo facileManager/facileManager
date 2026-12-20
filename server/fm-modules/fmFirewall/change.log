@@ -1,3 +1,11 @@
+3.4.2 (2026-12-19)
+==================
+* Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE TBD)
+           (Found and reported by Tohoso)
+* Server - [security] Fixed scenarios where unauthenticated SQL injection via client POST parameters were possible. (CVE TBD)
+           (Found and reported by Adam Palmer, CWA Security)
+* Server - [security] Removed unused functions that could be exploited for SQL injection vulnerabilities. (Found and reported by Tohoso)
+
 3.4.1 (2025-09-06)
 ==================
 * Server - [bug] Fixed installer and upgrader.

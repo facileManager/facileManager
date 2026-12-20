@@ -360,7 +360,11 @@ class fm_users {
 
 		$sql_edit = '';
 		
-		$exclude = array_merge($global_form_field_excludes, array('user_id', 'cpassword', 'user_password', 'user_caps', 'process_user_caps', 'type', 'user_2fa_recovery_code', 'user_prefs'));
+		$exclude = array_merge($global_form_field_excludes, ['user_id', 'cpassword', 'user_password', 'user_caps', 'process_user_caps', 'type', 'user_2fa_method', 'user_2fa_secret', 'user_2fa_recovery_code', 'user_prefs']);
+		if ($_SESSION['user']['id'] == $post['user_id']) {
+			$allowed_fields = ['user_display_name', 'user_comment', 'user_email', 'user_default_module', 'user_theme', 'user_theme_mode', 'user_2fa_method', 'user_2fa_secret', 'user_2fa_recovery_code'];
+			$exclude = array_diff(array_keys($post), $allowed_fields);
+		}
 
 		foreach ($post as $key => $data) {
 			if (!in_array($key, $exclude)) {

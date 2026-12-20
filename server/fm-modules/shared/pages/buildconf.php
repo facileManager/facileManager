@@ -24,6 +24,11 @@
 /** Handle client interactions */
 if (!defined('CLIENT')) define('CLIENT', true);
 
+/** Ensure module_name is supported */
+if (!array_key_exists('module_name', $_POST) || !in_array($_POST['module_name'], getAvailableModules())) {
+	exit(_('Invalid module name.') . "\n");
+}
+
 require_once('fm-init.php');
 include(ABSPATH . 'fm-modules/facileManager/classes/class_accounts.php');
 include(ABSPATH . 'fm-modules/' . $_POST['module_name'] . '/classes/class_buildconf.php');

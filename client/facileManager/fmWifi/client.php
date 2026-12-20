@@ -29,7 +29,7 @@
  */
 
 /** Client version */
-$data['server_client_version'] = '0.9.3';
+$data['server_client_version'] = '0.9.5';
 
 error_reporting(0);
 
@@ -55,13 +55,24 @@ if (file_exists($fm_client_functions)) {
 /** Get long options */
 for ($i=0; $i < count($argv); $i++) {
 	if ($argv[$i] == '-o') {
-		$output_type = $argv[$i+1];
+		if (in_array(strtolower($argv[$i+1]), array('human', 'web'))) {
+			$output_type = strtolower($argv[$i+1]);
+		} else {
+			echo fM("Invalid output type specified. Valid options are: human, web.\n");
+			exit(1);
+		}
 		$i++;
 	}
 	if (strncmp(strtolower($argv[$i+1]), 'block=', 6) == 0) {
 		$block = true;
 		$mac = substr($argv[$i+1], 6);
 		if ($mac) {
+			if (!preg_match('/\A(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\z/', $mac)) {
+				if ($output_type == 'human') {
+					echo fM("Invalid MAC address specified. Use the format 00:11:22:aa:bb:cc.\n");
+				}
+				exit(1);
+			}
 			$bad_macs[] = $mac;
 		}
 		$i++;

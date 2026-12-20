@@ -1,3 +1,10 @@
+0.12.4 (2026-12-19)
+===================
+* Server - [security] Fixed scenarios where authenticated SQL injection via GET parameters were possible. (CVE TBD)
+* Server - [security] Fixed scenarios where unauthenticated SQL injection via client POST parameters were possible. (CVE TBD)
+           (Found and reported by Adam Palmer, CWA Security)
+* Client - [security] Ensures all command line arguments are properly sanitized to prevent command injection vulnerabilities.
+
 0.12.3 (2026-09-06)
 ===================
 * Server - [bug] Fixed installer and upgrader.

@@ -277,7 +277,7 @@ function buildModuleToolbar() {
 	global $__FM_CONFIG;
 	
 	if (isset($_GET['server_serial_no'])) {
-		$server_name = getNameFromID($_GET['server_serial_no'], 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_name');
+		$server_name = getNameFromID(intval($_GET['server_serial_no']), 'fm_' . $__FM_CONFIG[$_SESSION['module']]['prefix'] . 'servers', 'server_', 'server_serial_no', 'server_name');
 		$domain_menu = sprintf('<div id="topheadpart">
 			<span>%s:&nbsp;&nbsp; %s</span>
 		</div>', __('Firewall'), $server_name);
