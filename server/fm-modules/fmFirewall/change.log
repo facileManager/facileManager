@@ -1,4 +1,4 @@
-3.4.3-beta1 (2026-??-??)
+3.4.3-beta1 (2026-12-19)
 ========================
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 

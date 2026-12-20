@@ -1,4 +1,4 @@
-6.1.0-beta1 (2026-??-??)
+6.1.0-beta1 (2026-12-19)
 ========================
 * Server - [security] OpenSSL PHP module is now required.
 * Server - [security] Encryption key is now required in config.inc.php for upgrades to v6.1.0 and higher.
