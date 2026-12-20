@@ -79,8 +79,7 @@ function buildModuleDashboard() {
 
 	/** Zone favorites */
 	$zone_favorites = '';
-	$user_prefs = getNameFromID($_SESSION['user']['id'], 'fm_users', 'user_', 'user_id', 'user_module_prefs');
-	$user_prefs = @unserialize($user_prefs);
+	$user_prefs = getUserPrefs();
 	if (is_array($user_prefs) && array_key_exists($_SESSION['module'], $user_prefs) && 
 			array_key_exists('favorite_zones', $user_prefs[$_SESSION['module']]) && 
 			is_array($user_prefs[$_SESSION['module']]['favorite_zones']) && 

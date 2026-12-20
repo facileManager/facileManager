@@ -1,6 +1,7 @@
 7.5.0 (2026-??-??)
 ==================
-* Server - [improvement] Added support for user preferences to be set. (Issue #767)
+* Server - [improvement] Added a record value wrap toggle button to the zone-records page for immediate display change and
+           allow it to be set via the user profile preferences. (Issue #767)
 
 7.4.8 (2026-12-19)
 ==================

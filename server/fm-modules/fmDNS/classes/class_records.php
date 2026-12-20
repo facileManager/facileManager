@@ -32,7 +32,7 @@ class fm_dns_records {
 		$start = $_SESSION['user']['record_count'] * ($page - 1);
 		$end = $_SESSION['user']['record_count'] * $page > $fmdb->num_rows ? $fmdb->num_rows : $_SESSION['user']['record_count'] * $page;
 
-		$table_info = array('class' => 'display_results sortable');
+		$table_info = array('class' => 'display_results sortable nowrap');
 
 		$return = displayTableHeader($table_info, $this->getHeader(strtoupper($record_type)));
 		
@@ -653,9 +653,9 @@ class fm_dns_records {
 		if (isset($field_values['data']['Actions'])) $field_values['data']['Actions'] .= sprintf('<div class="inline-record-actions" style="display: none;"><a class="inline-record-validate"><i class="fa fa-check" title="%s" aria-hidden="true"></i></a><a class="inline-record-cancel"><i class="fa fa-undo" title="%s" aria-hidden="true"></i></a></div>', __('Validate'), _('Cancel'));
 		
 		// Wrap or no wrap record values based on user preference
-		$user_pref['wrap_record_values'] = getOption('wrap_record_values', $_SESSION['user']['account_id'], $_SESSION['module'], $_SESSION['user']['id']);
-		if (!$user_pref['wrap_record_values']) {
-			$user_pref['wrap_record_values'] = $__FM_CONFIG['user']['prefs'][$_SESSION['module']]['wrap_record_values']['default_value'];
+		global $user_prefs;
+		if (!isset($user_prefs)) {
+			$user_prefs = getUserPrefs();
 		}
 
 		for ($i=$start; $i<=$end; $i++) {
@@ -708,7 +708,7 @@ class fm_dns_records {
 
 				if ($key == 'Value') {
 					if ($include == 'record-value-group-only') return $val;
-					$addl_class = ($user_pref['wrap_record_values'] != 'yes') ? ' flex' : null;
+					$addl_class = ($user_prefs[$_SESSION['module']]['wrap_record_values'] != 'yes') ? ' flex' : null;
 					$val = sprintf('<div class="record-value-group%s">%s</div>', $addl_class, $val);
 				}
 

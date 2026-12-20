@@ -456,6 +456,7 @@ div.header-container {
 	color: var(--menu-text);
 	height: calc(100vh - 49px);
 	width: var(--menu-side-width);
+	min-width: var(--menu-side-width);
 }
 #menuback li:hover > a {
 	color: var(--menu-text);

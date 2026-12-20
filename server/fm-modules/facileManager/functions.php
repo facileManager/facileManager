@@ -4362,3 +4362,61 @@ if (!function_exists('json_validate')) {
 }
 
 
+/**
+ * Gets the user preferences
+ *
+ * @since 6.1.0
+ * @package facileManager
+ *
+ * @return array
+ */
+function getUserPrefs() {
+	$user_prefs = getNameFromID($_SESSION['user']['id'], 'fm_users', 'user_', 'user_id', 'user_module_prefs');
+	return (array) @unserialize($user_prefs);
+}
+
+
+/**
+ * Sets the user preferences
+ *
+ * @since 6.1.0
+ * @package facileManager
+ *
+ * @param array $user_prefs Modified user preferences to save
+ * @return boolean
+ */
+function setUserPrefs($user_prefs = []) {
+	global $fmdb;
+
+	$serialized_prefs = serialize($user_prefs);
+	$query = "UPDATE fm_users SET user_module_prefs='$serialized_prefs' WHERE user_id='{$_SESSION['user']['id']}' AND account_id='{$_SESSION['user']['account_id']}'";
+	$fmdb->query($query);
+	return (!$fmdb->sql_errors) ? true : false;
+}
+
+
+/**
+ * Merges arrays recursively and distinctly
+ *
+ * @since 6.1.0
+ * @package facileManager
+ *
+ * @param array $array1
+ * @param array $array2
+ * @return array
+ * @author Daniel <daniel (at) danielsmedegaardbuus (dot) dk>
+ * @author Gabriel Sobrinho <gabriel (dot) sobrinho (at) gmail (dot) com>
+ */
+function array_merge_recursive_distinct (array $array1, array $array2) {
+	$merged = $array1;
+
+	foreach ( $array2 as $key => &$value ) {
+		if ( is_array ( $value ) && isset ( $merged [$key] ) && is_array ( $merged [$key] ) ) {
+			$merged [$key] = array_merge_recursive_distinct ( $merged [$key], $value );
+		} else {
+			$merged [$key] = $value;
+		}
+	}
+
+	return $merged;
+}

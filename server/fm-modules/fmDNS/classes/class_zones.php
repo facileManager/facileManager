@@ -2722,8 +2722,7 @@ HTML;
 	 */
 	function isZoneFavorite($domain_id) {
 		// Get the user module preferences
-		$user_prefs = getNameFromID($_SESSION['user']['id'], 'fm_users', 'user_', 'user_id', 'user_module_prefs');
-		$user_prefs = @unserialize($user_prefs);
+		$user_prefs = getUserPrefs();
 
 		// Check if the zone is marked as a favorite
 		if (is_array($user_prefs) && array_key_exists($_SESSION['module'], $user_prefs) && array_key_exists('favorite_zones', $user_prefs[$_SESSION['module']])) {
@@ -2750,8 +2749,7 @@ HTML;
 		global $__FM_CONFIG, $fmdb;
 
 		// Get the user module preferences
-		$user_prefs = getNameFromID($_SESSION['user']['id'], 'fm_users', 'user_', 'user_id', 'user_module_prefs');
-		$user_prefs = @unserialize($user_prefs);
+		$user_prefs = getUserPrefs();
 
 		if (!is_array($user_prefs)) {
 			$user_prefs = [];
@@ -2774,14 +2772,7 @@ HTML;
 		}
 
 		// Update the user preferences
-		$serialized_prefs = serialize($user_prefs);
-		$query = "UPDATE fm_users SET user_module_prefs='$serialized_prefs' WHERE user_id='{$_SESSION['user']['id']}' AND account_id='{$_SESSION['user']['account_id']}'";
-		$fmdb->query($query);
-		if (!$fmdb->sql_errors) {
-			return true;
-		}
-
-		return false;
+		return setUserPrefs($user_prefs);
 	}
 
 }

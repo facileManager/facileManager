@@ -411,7 +411,9 @@ class fm_users {
 
 		/** Set the user's preferences */
 		if (isset($post['user_prefs'])) {
-			$this->setUserPrefs($post['user_id'], $post['user_prefs']);
+			if (!$this->setUserPrefs($post['user_id'], $post['user_prefs'])) {
+				return formatError(_('Could not update the user because a database error occurred.'), 'sql');
+			}
 		}
 
 		/** Set theme */
@@ -1513,18 +1515,25 @@ PERM;
 	function setUserPrefs($user_id, $user_prefs) {
 		global $__FM_CONFIG, $fm_name;
 
+		// Preferences can only be set for the logged in user
 		if ($user_id == $_SESSION['user']['id']) {
-			foreach ($user_prefs as $module_name => $prefs_array) {
-				if ($module_name == $fm_name || in_array($module_name, getAvailableModules())) {
-					foreach ($prefs_array as $option => $value) {
-						setOption($option, $value, 'auto', true, $_SESSION['user']['account_id'], $module_name, $user_id);
-					}
+			$merged_user_prefs = array_merge_recursive_distinct(getUserPrefs(), $user_prefs);
+			$available_modules = getAvailableModules();
+			foreach ($merged_user_prefs as $module_name => $prefs_array) {
+				// Ensure there's no bogus module submitted
+				if ($module_name != $fm_name && !in_array($module_name, $available_modules)) {
+					unset($merged_user_prefs[$module_name]);
 				}
 			}
-			addLogEntry(_('Edited user preferences.'), $fm_name);
-			if (isset($__FM_CONFIG['user']['prefs'][$fm_name]['default_record_limit'])) {
+
+			// Save the preferences
+			$save_status = setUserPrefs($merged_user_prefs);
+
+			// Set the updated record_count
+			$record_limit = (isset($merged_user_prefs[$fm_name]['default_record_limit'])) ? $merged_user_prefs[$fm_name]['default_record_limit'] : $__FM_CONFIG['user']['prefs'][$fm_name]['default_record_limit'];
+			if ($record_limit != $_SESSION['user']['record_count']) {
 				session_start();
-				$_SESSION['user']['record_count'] = $user_prefs[$fm_name]['default_record_limit'];
+				$_SESSION['user']['record_count'] = $record_limit;
 				session_write_close();
 			}
 		} else {
@@ -1532,7 +1541,7 @@ PERM;
 			returnUnAuth('text');
 		}
 
-		return _('Success');
+		return $save_status;
 	}
 }
 
