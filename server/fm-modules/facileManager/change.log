@@ -1,3 +1,7 @@
+6.1.0-beta2 (2026-??-??)
+========================
+* Server - [bug] Fixed new installs incorrectly showing a failed response when enabling maintenance mode for the first time.
+
 6.1.0-beta1 (2026-12-19)
 ========================
 * Server - [security] OpenSSL PHP module is now required.

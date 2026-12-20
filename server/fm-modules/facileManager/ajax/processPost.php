@@ -116,8 +116,7 @@ if (is_array($_POST) && array_key_exists('item_type', $_POST) && $_POST['item_ty
 	if (isset($_POST['mode_status'])) {
 		$modes = array('disabled', 'active');
 		if (in_array($_POST['mode_status'], $modes)) {
-			setOption('maintenance_mode', array_search($_POST['mode_status'], $modes), 'auto', false);
-			if ($fmdb->num_rows) {
+			if (setOption('maintenance_mode', array_search($_POST['mode_status'], $modes), 'auto', false)) {
 				addLogEntry(sprintf('Set maintenance mode status to %s.', $_POST['mode_status']), $fm_name);
 				exit('Success');
 			}
