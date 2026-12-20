@@ -1205,8 +1205,8 @@ function fmUpgrade_600($database) {
 }
 
 
-/** fM v6.1.0 **/
-function fmUpgrade_610($database) {
+/** fM v6.1.0-beta1 **/
+function fmUpgrade_610b1($database) {
 	global $__FM_CONFIG, $fmdb;
 	
 	/** Prereq */

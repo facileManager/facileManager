@@ -32,7 +32,7 @@ function upgradefmDNSSchema($running_version) {
 	}
 	
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '7.5.0', '<') ? upgradefmDNS_750($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '7.5.0-beta1', '<') ? upgradefmDNS_750b1($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -3070,8 +3070,8 @@ function upgradefmDNS_747($__FM_CONFIG, $running_version) {
 	return true;
 }
 
-/** 7.5.0 */
-function upgradefmDNS_750($__FM_CONFIG, $running_version) {
+/** 7.5.0-beta1 */
+function upgradefmDNS_750b1($__FM_CONFIG, $running_version) {
 	global $fmdb;
 	
 	$success = version_compare($running_version, '7.4.7', '<') ? upgradefmDNS_747($__FM_CONFIG, $running_version) : true;
