@@ -2092,7 +2092,9 @@ HTML;
 		}
 
 		/** Build includes */
-		$config .= $this->getIncludeFiles(0, $server_serial_no, $server_group_ids, $domain_ids);
+		if (!$include_only || (is_array($include_only) && count($include_only) && in_array('include', $include_only))) {
+			$config .= $this->getIncludeFiles(0, $server_serial_no, $server_group_ids, $domain_ids);
+		}
 
 		return $config;
 	}
