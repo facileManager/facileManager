@@ -24,7 +24,7 @@ function upgradefmWifiSchema($running_version) {
 	global $fmdb, $__FM_CONFIG;
 	
 	/** Include module variables */
-	@include(dirname(__FILE__) . '/variables.inc.php');
+	@include(__DIR__ . '/variables.inc.php');
 	
 	/** Get current version */
 	if (!$running_version) {
