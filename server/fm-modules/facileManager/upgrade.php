@@ -1246,6 +1246,14 @@ function fmUpgrade_610b1($database) {
 				if ($fmdb->sql_errors) return false;
 			}
 		}
+
+		/** Delete unused files */
+		deleteDeprecatedFiles(array(
+			dirname(__DIR__) . '/shared/classes/class_buildconf.php',
+			dirname(__DIR__) . '/shared/classes/class_servers.php',
+			dirname(__DIR__) . '/shared/classes/class_settings.php',
+			dirname(__DIR__) . '/shared/classes/class_tools.php'
+		));
 	}
 
 	upgradeConfig('fm_db_version', 63, false);

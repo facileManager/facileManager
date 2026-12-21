@@ -31,8 +31,8 @@ if (!@is_array($__FM_CONFIG)) $__FM_CONFIG = array();
 
 /** Module Version */
 $__FM_CONFIG['fmDHCP'] = array(
-		'version'							=> '0.12.5-beta1',
-		'client_version'					=> '0.12.4',
+		'version'							=> '0.13.0-beta1',
+		'client_version'					=> '0.13.0-beta1',
 		'description'						=> __('Easily manage one or more ISC DHCP servers through a web interface. No longer edit configuration files manually.', 'fmDHCP'),
 		'prefix'							=> 'dhcp_',
 		'required_daemon_version'			=> '4.1',

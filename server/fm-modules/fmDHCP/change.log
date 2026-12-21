@@ -1,5 +1,6 @@
-0.12.5-beta1 (2026-12-19)
+0.13.0-beta1 (2026-12-19)
 =========================
+* Server - [improvement] Refactor code to PSR-4 autoloading and namespaces. (Issue #731)
 * Both   - [bug] Renamed a function to avoid false positive virus detection. (Issue #769)
 
 0.12.4 (2026-12-19)

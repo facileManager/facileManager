@@ -1387,7 +1387,7 @@ class BuildConf extends \facileManager\shared\BuildConf {
 			/** Are there any skipped records? */
 			global $fm_dns_records;
 			if (!isset($fm_dns_records)) {
-				$fm_dns_records = new facileManager\fmDNS\Records();
+				$fm_dns_records = new Records();
 			}
 			if ($skipped_records = $fm_dns_records->getSkippedRecordIDs($domain->parent_domain_id)) $full_zone_clone = false;
 			

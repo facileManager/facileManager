@@ -34,7 +34,6 @@ spl_autoload_register(function ($class) {
     $class_path = str_replace('/', '/classes/', $class_path);
 
     $file = $base_dir . $class_path . '.php';
-    // echo "<p>$class <br />$file</p>\n";
 
     // Require the file if it exists
     if (file_exists($file)) {

@@ -292,3 +292,40 @@ function upgradefmDHCP_0110b1($__FM_CONFIG, $running_version) {
 	return true;
 }
 
+/** 0.12.0-beta1 */
+function upgradefmDHCP_0120b1($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '0.11.0-beta1', '<') ? upgradefmDHCP_0110b1($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	/** Insert upgrade steps here **/
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	/** Delete unused files */
+	deleteDeprecatedFiles(array(
+		__DIR__ . '/classes/class_buildconf.php',
+		__DIR__ . '/classes/class_groups.php',
+		__DIR__ . '/classes/class_hosts.php',
+		__DIR__ . '/classes/class_leases.php',
+		__DIR__ . '/classes/class_networks.php',
+		__DIR__ . '/classes/class_objects.php',
+		__DIR__ . '/classes/class_options.php',
+		__DIR__ . '/classes/class_peers.php',
+		__DIR__ . '/classes/class_pools.php',
+		__DIR__ . '/classes/class_servers.php'
+	));
+	
+	/** Handle updating table with module version **/
+	setOption('version', '0.12.0-beta1', 'auto', false, 0, 'fmDHCP');
+	
+	return true;
+}
+

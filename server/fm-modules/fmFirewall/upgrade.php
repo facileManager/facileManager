@@ -32,7 +32,7 @@ function upgradefmFirewallSchema($running_version) {
 	}
 	
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '3.0.0', '<') ? upgradefmFirewall_300($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '3.5.0-beta1', '<') ? upgradefmFirewall_350b1($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -408,3 +408,39 @@ function upgradefmFirewall_300($__FM_CONFIG, $running_version) {
 	
 	return true;
 }
+
+/** 3.5.0-beta1 */
+function upgradefmFirewall_350b1($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '3.0.0', '<') ? upgradefmFirewall_300($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	/** Insert upgrade steps here **/
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	/** Delete unused files */
+	deleteDeprecatedFiles(array(
+		__DIR__ . '/classes/class_buildconf.php',
+		__DIR__ . '/classes/class_groups.php',
+		__DIR__ . '/classes/class_objects.php',
+		__DIR__ . '/classes/class_policies.php',
+		__DIR__ . '/classes/class_servers.php',
+		__DIR__ . '/classes/class_services.php',
+		__DIR__ . '/classes/class_templates.php',
+		__DIR__ . '/classes/class_time.php'
+	));
+	
+	/** Handle updating table with module version **/
+	setOption('version', '3.5.0-beta1', 'auto', false, 0, 'fmFirewall');
+	
+	return true;
+}
+

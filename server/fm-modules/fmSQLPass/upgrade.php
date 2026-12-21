@@ -32,7 +32,7 @@ function upgradefmSQLPassSchema($running_version) {
 	}
 
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '1.3-alpha3', '<') ? upgradefmSQLPass_01303($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '1.13.0-beta1', '<') ? upgradefmSQLPass_1130b1($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -225,6 +225,37 @@ function upgradefmSQLPass_01303($__FM_CONFIG, $running_version) {
 	}
 	
 	setOption('version', '1.3-alpha3', 'auto', false, 0, 'fmSQLPass');
+	
+	return true;
+}
+
+/** 1.13.0-beta1 */
+function upgradefmSQLPass_1130b1($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '1.3-alpha3', '<') ? upgradefmSQLPass_01303($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	/** Insert upgrade steps here **/
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	/** Delete unused files */
+	deleteDeprecatedFiles(array(
+		__DIR__ . '/classes/class_groups.php',
+		__DIR__ . '/classes/class_passwords.php',
+		__DIR__ . '/classes/class_servers.php',
+		__DIR__ . '/classes/class_tools.php'
+	));
+	
+	/** Handle updating table with module version **/
+	setOption('version', '1.13.0-beta1', 'auto', false, 0, 'fmSQLPass');
 	
 	return true;
 }

@@ -3168,6 +3168,28 @@ INSERTSQL;
 		}
 	}
 
+	/** Delete unused files */
+	deleteDeprecatedFiles(array(
+		__DIR__ . '/classes/class_acls.php',
+		__DIR__ . '/classes/class_buildconf.php',
+		__DIR__ . '/classes/class_controls.php',
+		__DIR__ . '/classes/class_dnssec.php',
+		__DIR__ . '/classes/class_files.php',
+		__DIR__ . '/classes/class_http.php',
+		__DIR__ . '/classes/class_keys.php',
+		__DIR__ . '/classes/class_logging.php',
+		__DIR__ . '/classes/class_masters.php',
+		__DIR__ . '/classes/class_options.php',
+		__DIR__ . '/classes/class_records.php',
+		__DIR__ . '/classes/class_rpz.php',
+		__DIR__ . '/classes/class_servers.php',
+		__DIR__ . '/classes/class_templates.php',
+		__DIR__ . '/classes/class_tls.php',
+		__DIR__ . '/classes/class_tools.php',
+		__DIR__ . '/classes/class_views.php',
+		__DIR__ . '/classes/class_zones.php'
+	));
+
 	setOption('version', '7.5.0-beta1', 'auto', false, 0, 'fmDNS');
 	
 	return true;

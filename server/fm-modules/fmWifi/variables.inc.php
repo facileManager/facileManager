@@ -31,8 +31,8 @@ if (!@is_array($__FM_CONFIG)) $__FM_CONFIG = array();
 
 /** Module Version */
 $__FM_CONFIG['fmWifi'] = array(
-		'version'							=> '0.9.6-beta1',
-		'client_version'					=> '0.9.5',
+		'version'							=> '0.10.0-beta1',
+		'client_version'					=> '0.10.0-beta1',
 		'description'						=> __('Manage wifi access points with hostapd.', 'fmWifi'),
 		'prefix'							=> 'wifi_',
 		'required_fm_version'				=> '6.1.0-beta1',

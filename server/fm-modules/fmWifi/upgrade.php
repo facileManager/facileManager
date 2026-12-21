@@ -32,7 +32,7 @@ function upgradefmWifiSchema($running_version) {
 	}
 	
 	/** Checks to support older versions (ie n-3 upgrade scenarios */
-	$success = version_compare($running_version, '0.8.0', '<') ? upgradefmWifi_080($__FM_CONFIG, $running_version) : true;
+	$success = version_compare($running_version, '0.10.0-beta1', '<') ? upgradefmWifi_0100b1($__FM_CONFIG, $running_version) : true;
 	if (!$success) return $fmdb->last_error;
 	
 	return true;
@@ -322,6 +322,40 @@ WHERE fm_{$__FM_CONFIG['fmWifi']['prefix']}config.config_status != 'deleted'";
 	}
 	
 	setOption('version', '0.8.0', 'auto', false, 0, 'fmWifi');
+	
+	return true;
+}
+
+/** 0.10.0-beta1 */
+function upgradefmWifi_0100b1($__FM_CONFIG, $running_version) {
+	global $fmdb;
+	
+	$success = version_compare($running_version, '0.8.0', '<') ? upgradefmWifi_080($__FM_CONFIG, $running_version) : true;
+	if (!$success) return false;
+
+	/** Insert upgrade steps here **/
+	
+	/** Run queries */
+	if (isset($queries) && count($queries) && $queries[0]) {
+		foreach ($queries as $schema) {
+			$fmdb->query($schema);
+			if (!$fmdb->result || $fmdb->sql_errors) return false;
+		}
+	}
+
+	/** Delete unused files */
+	deleteDeprecatedFiles(array(
+		__DIR__ . '/classes/class_acls.php',
+		__DIR__ . '/classes/class_buildconf.php',
+		__DIR__ . '/classes/class_options.php',
+		__DIR__ . '/classes/class_groups.php',
+		__DIR__ . '/classes/class_servers.php',
+		__DIR__ . '/classes/class_wlan_users.php',
+		__DIR__ . '/classes/class_wlans.php'
+	));
+	
+	/** Handle updating table with module version **/
+	setOption('version', '0.10.0-beta1', 'auto', false, 0, 'fmWifi');
 	
 	return true;
 }

@@ -970,7 +970,7 @@ HTML;
 
 		
 		if (in_array('user_preferences', $form_bits) && $user_id == $_SESSION['user']['id']) {
-			global $fm_module_settings;
+			$fm_module_settings = new shared\Settings();
 			$user_prefs_form = $fm_module_settings->printUserPrefsForm();
 			
 			$user_prefs_form = sprintf('

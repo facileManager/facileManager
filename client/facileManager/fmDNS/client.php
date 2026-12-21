@@ -29,7 +29,7 @@
  */
 
 /** Client version */
-$data['server_client_version'] = '7.4.8';
+$data['server_client_version'] = '7.5.0-beta1';
 
 error_reporting(0);
 
