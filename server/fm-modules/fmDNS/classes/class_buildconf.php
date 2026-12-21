@@ -1016,8 +1016,6 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 						continue;
 					}
 
-					$zones .= sprintf('zone "%s" {', ($domain_name == '.') ? $domain_name : trimFullStop($domain_name)) . "\n";
-					$zones .= "\ttype $domain_type;\n";
 					$default_file_ext = $file_ext = '';
 					
 					/** Are there multiple zones with the same name? */
@@ -1037,7 +1035,7 @@ class fm_module_buildconf extends fm_shared_module_buildconf {
 					}
 					unset($default_file_ext);
 					
-					$zones .= 'zone "' . trimFullStop($domain_name) . "\" {\n";
+					$zones .= sprintf('zone "%s" {', ($domain_name == '.') ? $domain_name : trimFullStop($domain_name)) . "\n";
 
 					/** Handle in-view zones */
 					$in_view_name = false;
