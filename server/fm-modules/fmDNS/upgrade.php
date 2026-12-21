@@ -3168,7 +3168,7 @@ INSERTSQL;
 		}
 	}
 
-	setOption('version', '7.5.0', 'auto', false, 0, 'fmDNS');
+	setOption('version', '7.5.0-beta1', 'auto', false, 0, 'fmDNS');
 	
 	return true;
 }
