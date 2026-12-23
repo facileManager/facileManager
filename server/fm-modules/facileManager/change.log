@@ -9,9 +9,9 @@
 * Server - [security] Fixed scenarios where unauthenticated PHP file inclusion was possible. (CVE TBD)
            (Found and reported by Tohoso)
 * Server - [security] Fixed scenarios where unauthenticated disclosure of system SSH private key was possible. (CVE TBD)
-           (Found and reported by Adam Palmer, CWA Security)
+           (Found and reported by Adam Palmer of CWA Security and Hamed Khavari of Mogwai Labs)
 * Server - [security] Fixed scenarios where unauthenticated command injection was possible. (CVE TBD)
-           (Found and reported by Adam Palmer, CWA Security)
+           (Found and reported by Adam Palmer of CWA Security)
 
 6.0.10 (2026-10-04)
 ===================
