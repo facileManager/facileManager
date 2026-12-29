@@ -116,7 +116,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		if (isset($post['update_from_client'])) {
 			$allowed_fields = [
 				'server_name', 'server_serial_no', 'server_update_method', 'server_type',
-				'server_version', 'server_config_file', `server_interfaces`, 'server_os',
+				'server_version', 'server_config_file', 'server_interfaces', 'server_os',
 				'server_os_distro', 'server_client_version', 'server_serial_no'
 			];
 			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
@@ -209,7 +209,7 @@ class fm_module_servers extends fm_shared_module_servers {
 		if (isset($post['update_from_client'])) {
 			$allowed_fields = [
 				'server_name', 'server_serial_no', 'server_update_method', 'server_type',
-				'server_version', 'server_config_file', `server_interfaces`, 'server_os',
+				'server_version', 'server_config_file', 'server_interfaces', 'server_os',
 				'server_os_distro', 'server_client_version', 'server_serial_no'
 			];
 			$exclude = array_merge($exclude, array_diff(array_keys($post), $allowed_fields));
